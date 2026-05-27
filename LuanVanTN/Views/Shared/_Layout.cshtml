@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Quản Lý Tài Chính Cá Nhân</title>
+    <link rel="stylesheet" href="~/corona/vendors/mdi/css/materialdesignicons.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/corona/vendors/css/vendor.bundle.base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/corona/css/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="shortcut icon" href="~/corona/images/favicon.png" asp-append-version="true" />
+</head>
+<body>
+    <div class="container-scroller">
+        <partial name="_Sidebar" />
+        <div class="container-fluid page-body-wrapper">
+            <partial name="_Navbar" />
+            <div class="main-panel">
+                <div class="content-wrapper">
+                    @RenderBody()
+                </div>
+                <partial name="_Footer" />
+            </div>
+        </div>
+    </div>
+
+    <script src="~/corona/vendors/js/vendor.bundle.base.js" asp-append-version="true"></script>
+    <script src="~/corona/vendors/chart.js/Chart.min.js" asp-append-version="true"></script>
+    <script src="~/corona/js/off-canvas.js" asp-append-version="true"></script>
+    <script src="~/corona/js/hoverable-collapse.js" asp-append-version="true"></script>
+    <script src="~/corona/js/misc.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

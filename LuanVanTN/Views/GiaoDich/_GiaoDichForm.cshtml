@@ -1,0 +1,19 @@
+@model GiaoDichFormViewModel
+<div class="card"><div class="card-body">
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input asp-for="Giaodichid" type="hidden" />
+        <div class="row">
+            <div class="form-group col-md-4"><label asp-for="Ngaygiaodich"></label><input asp-for="Ngaygiaodich" type="date" class="form-control" /></div>
+            <div class="form-group col-md-4"><label asp-for="Giogiaodich"></label><input asp-for="Giogiaodich" type="time" class="form-control" /></div>
+            <div class="form-group col-md-4"><label asp-for="Loaigiaodich"></label><select asp-for="Loaigiaodich" class="form-control"><option>Thu</option><option>Chi</option><option>ChuyenKhoan</option></select></div>
+            <div class="form-group col-md-6"><label asp-for="Taikhoanid"></label><select asp-for="Taikhoanid" asp-items="Model.TaiKhoanOptions" class="form-control"></select></div>
+            <div class="form-group col-md-6"><label asp-for="Taikhoannhanid"></label><select asp-for="Taikhoannhanid" asp-items="Model.TaiKhoanOptions" class="form-control"><option value="">Không chọn</option></select></div>
+            <div class="form-group col-md-6"><label asp-for="Danhmucid"></label><select asp-for="Danhmucid" asp-items="Model.DanhMucOptions" class="form-control"></select></div>
+            <div class="form-group col-md-6"><label asp-for="Sotien"></label><input asp-for="Sotien" class="form-control" /></div>
+            <div class="form-group col-md-12"><label asp-for="Mota"></label><input asp-for="Mota" class="form-control" /></div>
+        </div>
+        <button class="btn btn-primary" type="submit">Lưu</button>
+        <a class="btn btn-dark" asp-action="Index">Hủy</a>
+    </form>
+</div></div>

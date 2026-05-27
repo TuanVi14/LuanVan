@@ -1,0 +1,44 @@
+@model GiaoDichIndexViewModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Giao dịch";
+}
+
+<div class="page-header">
+    <h3 class="page-title">Giao dịch</h3>
+    <a class="btn btn-primary" asp-action="Create"><i class="mdi mdi-plus"></i> Thêm giao dịch</a>
+</div>
+
+<div class="card mb-4"><div class="card-body">
+    <form method="get" class="row">
+        <div class="form-group col-md-2"><label>Từ ngày</label><input name="TuNgay" value="@Model.Filter.TuNgay" type="date" class="form-control" /></div>
+        <div class="form-group col-md-2"><label>Đến ngày</label><input name="DenNgay" value="@Model.Filter.DenNgay" type="date" class="form-control" /></div>
+        <div class="form-group col-md-2"><label>Loại</label><select name="LoaiGiaoDich" class="form-control"><option value="">Tất cả</option><option>Thu</option><option>Chi</option><option>ChuyenKhoan</option></select></div>
+        <div class="form-group col-md-2"><label>Tài khoản</label><select name="TaiKhoanId" asp-items="Model.TaiKhoanOptions" class="form-control"><option value="">Tất cả</option></select></div>
+        <div class="form-group col-md-2"><label>Danh mục</label><select name="DanhMucId" asp-items="Model.DanhMucOptions" class="form-control"><option value="">Tất cả</option></select></div>
+        <div class="form-group col-md-2"><label>Từ khóa</label><input name="TuKhoa" value="@Model.Filter.TuKhoa" class="form-control" /></div>
+        <div class="col-12"><button class="btn btn-outline-primary" type="submit">Lọc</button></div>
+    </form>
+</div></div>
+
+<div class="card"><div class="card-body">
+    <div class="table-responsive">
+        <table class="table table-dark-clean">
+            <thead><tr><th>Ngày</th><th>Loại</th><th>Tài khoản</th><th>Danh mục</th><th>Nội dung</th><th class="text-right">Số tiền</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>@item.Ngaygiaodich.ToString("dd/MM/yyyy")</td>
+                    <td><span class="badge @(item.Loaigiaodich == "Thu" ? "badge-success" : item.Loaigiaodich == "Chi" ? "badge-danger" : "badge-info")">@item.Loaigiaodich</span></td>
+                    <td>@item.Tentaikhoan</td>
+                    <td>@item.Tendanhmuc</td>
+                    <td>@item.Mota</td>
+                    <td class="text-right">@item.Sotien.ToString("N0")đ</td>
+                    <td><a class="btn btn-outline-secondary btn-sm" asp-action="Details" asp-route-id="@item.Giaodichid">Chi tiết</a> <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@item.Giaodichid">Sửa</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div></div>

@@ -1,0 +1,18 @@
+@model TaiKhoanFormViewModel
+<div class="card"><div class="card-body">
+    <form method="post">
+        <input asp-for="Taikhoanid" type="hidden" />
+        <div class="row">
+            <div class="form-group col-md-6"><label asp-for="Tentaikhoan"></label><input asp-for="Tentaikhoan" class="form-control" /></div>
+            <div class="form-group col-md-6"><label asp-for="Loaitaikhoan"></label><select asp-for="Loaitaikhoan" class="form-control"><option>TienMat</option><option>NganHang</option><option>ViDienTu</option><option>TinDung</option></select></div>
+            <div class="form-group col-md-6"><label asp-for="Sodubandau"></label><input asp-for="Sodubandau" class="form-control" /></div>
+            <div class="form-group col-md-6"><label asp-for="Tennganhang"></label><input asp-for="Tennganhang" class="form-control" /></div>
+            <div class="form-group col-md-6"><label asp-for="Sotaikhoan"></label><input asp-for="Sotaikhoan" class="form-control" /></div>
+            <div class="form-group col-md-6"><label asp-for="Hanmuctindung"></label><input asp-for="Hanmuctindung" class="form-control" /></div>
+        </div>
+        <div class="form-check mb-3"><input asp-for="Tinhvaotongtai" class="form-check-input" /><label asp-for="Tinhvaotongtai" class="form-check-label">Tính vào tổng tài sản</label></div>
+        <div class="form-check mb-3"><input asp-for="Trangthai" class="form-check-input" /><label asp-for="Trangthai" class="form-check-label">Đang hoạt động</label></div>
+        <button class="btn btn-primary" type="submit">Lưu</button>
+        <a class="btn btn-dark" asp-action="Index">Hủy</a>
+    </form>
+</div></div>

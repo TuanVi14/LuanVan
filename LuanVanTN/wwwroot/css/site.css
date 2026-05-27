@@ -1,0 +1,65 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+  background: #000;
+}
+
+.brand-title {
+  display: inline-block;
+  max-width: 210px;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+}
+
+.sidebar .nav .nav-item .nav-link .menu-title {
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.card-title-vn {
+  color: #ffffff;
+  margin-bottom: 1rem;
+  text-transform: none;
+}
+
+.form-control,
+.form-control:focus,
+.custom-select,
+.custom-select:focus {
+  color: #ffffff;
+}
+
+.table-dark-clean th,
+.table-dark-clean td {
+  border-color: #2c2e33;
+  vertical-align: middle;
+}
+
+.metric-icon {
+  align-items: center;
+  border-radius: 8px;
+  display: inline-flex;
+  height: 42px;
+  justify-content: center;
+  width: 42px;
+}
+
+.status-pill {
+  border-radius: 999px;
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.35rem 0.65rem;
+}

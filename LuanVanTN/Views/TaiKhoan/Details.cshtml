@@ -1,0 +1,11 @@
+@model Taikhoan
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Chi tiết tài khoản";
+}
+<div class="card"><div class="card-body">
+    <h4 class="card-title-vn">@Model.Tentaikhoan</h4>
+    <p>Loại: @Model.Loaitaikhoan</p>
+    <p>Số dư: @Model.Sodu.ToString("N0")đ</p>
+    <p>Trạng thái: @(Model.Trangthai ? "Hoạt động" : "Tạm tắt")</p>
+</div></div>

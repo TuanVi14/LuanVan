@@ -1,0 +1,14 @@
+@model DanhMucFormViewModel
+<div class="card"><div class="card-body">
+    <form method="post">
+        <input asp-for="Danhmucid" type="hidden" />
+        <div class="row">
+            <div class="form-group col-md-6"><label asp-for="Tendanhmuc"></label><input asp-for="Tendanhmuc" class="form-control" /></div>
+            <div class="form-group col-md-3"><label asp-for="Loaidanhmuc"></label><select asp-for="Loaidanhmuc" class="form-control"><option>Thu</option><option>Chi</option></select></div>
+            <div class="form-group col-md-3"><label asp-for="Danhmucchaid"></label><select asp-for="Danhmucchaid" asp-items="Model.DanhMucChaOptions" class="form-control"><option value="">Không có</option></select></div>
+        </div>
+        <div class="form-check mb-3"><input asp-for="Trangthai" class="form-check-input" /><label asp-for="Trangthai" class="form-check-label">Đang dùng</label></div>
+        <button class="btn btn-primary" type="submit">Lưu</button>
+        <a class="btn btn-dark" asp-action="Index">Hủy</a>
+    </form>
+</div></div>

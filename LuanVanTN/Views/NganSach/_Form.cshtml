@@ -1,0 +1,15 @@
+@model NganSachFormViewModel
+<div class="card"><div class="card-body">
+    <form method="post">
+        <input asp-for="Ngansachid" type="hidden" />
+        <div class="row">
+            <div class="form-group col-md-4"><label asp-for="Danhmucid"></label><select asp-for="Danhmucid" asp-items="Model.DanhMucOptions" class="form-control"></select></div>
+            <div class="form-group col-md-4"><label asp-for="Thang"></label><input asp-for="Thang" class="form-control" /></div>
+            <div class="form-group col-md-4"><label asp-for="Nam"></label><input asp-for="Nam" class="form-control" /></div>
+            <div class="form-group col-md-6"><label asp-for="Sotiengioihan"></label><input asp-for="Sotiengioihan" class="form-control" /></div>
+            <div class="form-group col-md-6"><label asp-for="Ghichu"></label><input asp-for="Ghichu" class="form-control" /></div>
+        </div>
+        <button class="btn btn-primary" type="submit">Lưu</button>
+        <a class="btn btn-dark" asp-action="Index">Hủy</a>
+    </form>
+</div></div>

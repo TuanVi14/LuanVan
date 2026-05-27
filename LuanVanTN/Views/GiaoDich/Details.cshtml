@@ -1,0 +1,12 @@
+@model Giaodich
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Chi tiết giao dịch";
+}
+<div class="card"><div class="card-body">
+    <h4 class="card-title-vn">@Model.Mota</h4>
+    <p>Ngày: @Model.Ngaygiaodich.ToString("dd/MM/yyyy")</p>
+    <p>Số tiền: @Model.Sotien.ToString("N0")đ</p>
+    <p>Loại: @Model.Loaigiaodich</p>
+    <p>Tài khoản: @Model.Taikhoan.Tentaikhoan</p>
+</div></div>

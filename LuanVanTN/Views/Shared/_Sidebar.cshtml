@@ -1,0 +1,73 @@
+@{
+    var current = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    string Active(string controller) => string.Equals(current, controller, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+}
+
+<nav class="sidebar sidebar-offcanvas" id="sidebar">
+    <div class="sidebar-brand-wrapper d-none d-lg-flex align-items-center justify-content-center fixed-top">
+        <a class="sidebar-brand brand-logo text-white text-decoration-none" asp-controller="Dashboard" asp-action="Index">
+            <span class="brand-title">Quản Lý Tài Chính Cá Nhân</span>
+        </a>
+        <a class="sidebar-brand brand-logo-mini text-white text-decoration-none" asp-controller="Dashboard" asp-action="Index">
+            <span class="mdi mdi-wallet"></span>
+        </a>
+    </div>
+    <ul class="nav">
+        <li class="nav-item profile">
+            <div class="profile-desc">
+                <div class="profile-pic">
+                    <div class="count-indicator">
+                        <img class="img-xs rounded-circle" src="~/corona/images/faces/face15.jpg" alt="Người dùng" asp-append-version="true" />
+                        <span class="count bg-success"></span>
+                    </div>
+                    <div class="profile-name">
+                        <h5 class="mb-0 font-weight-normal">Người dùng</h5>
+                        <span>Quản lý tài chính</span>
+                    </div>
+                </div>
+            </div>
+        </li>
+        <li class="nav-item nav-category">
+            <span class="nav-link">Điều hướng</span>
+        </li>
+        <li class="nav-item menu-items @Active("Dashboard")">
+            <a class="nav-link" asp-controller="Dashboard" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-speedometer"></i></span><span class="menu-title">Dashboard</span></a>
+        </li>
+        <li class="nav-item menu-items @Active("GiaoDich")">
+            <a class="nav-link" asp-controller="GiaoDich" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-swap-horizontal"></i></span><span class="menu-title">Giao dịch</span></a>
+        </li>
+        <li class="nav-item menu-items @Active("TaiKhoan")">
+            <a class="nav-link" asp-controller="TaiKhoan" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-bank"></i></span><span class="menu-title">Tài khoản</span></a>
+        </li>
+        <li class="nav-item menu-items @Active("DanhMuc")">
+            <a class="nav-link" asp-controller="DanhMuc" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-tag-multiple"></i></span><span class="menu-title">Danh mục</span></a>
+        </li>
+        <li class="nav-item menu-items @Active("NganSach")">
+            <a class="nav-link" asp-controller="NganSach" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-chart-donut"></i></span><span class="menu-title">Ngân sách</span></a>
+        </li>
+        <li class="nav-item menu-items @Active("MucTieu")">
+            <a class="nav-link" asp-controller="MucTieu" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-bullseye-arrow"></i></span><span class="menu-title">Mục tiêu tiết kiệm</span></a>
+        </li>
+        <li class="nav-item menu-items @Active("NoVayMuon")">
+            <a class="nav-link" asp-controller="NoVayMuon" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-handshake"></i></span><span class="menu-title">Nợ / Vay mượn</span></a>
+        </li>
+        <li class="nav-item menu-items @Active("BaoCao")">
+            <a class="nav-link" asp-controller="BaoCao" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-chart-bar"></i></span><span class="menu-title">Báo cáo thống kê</span></a>
+        </li>
+        <li class="nav-item menu-items @Active("AIAdvisor")">
+            <a class="nav-link" asp-controller="AIAdvisor" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-brain"></i></span><span class="menu-title">Cố vấn AI vĩ mô</span></a>
+        </li>
+        <li class="nav-item menu-items @Active("AIBudget")">
+            <a class="nav-link" asp-controller="AIBudget" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-lightbulb-on"></i></span><span class="menu-title">Lập ngân sách AI</span></a>
+        </li>
+        <li class="nav-item menu-items @Active("AnomalyDetection")">
+            <a class="nav-link" asp-controller="AnomalyDetection" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-alert-decagram"></i></span><span class="menu-title">Phát hiện bất thường</span></a>
+        </li>
+        <li class="nav-item menu-items @Active("ThongBao")">
+            <a class="nav-link" asp-controller="ThongBao" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-bell-outline"></i></span><span class="menu-title">Thông báo</span></a>
+        </li>
+        <li class="nav-item menu-items @Active("CauHinh")">
+            <a class="nav-link" asp-controller="CauHinh" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-account-cog"></i></span><span class="menu-title">Cấu hình cá nhân</span></a>
+        </li>
+    </ul>
+</nav>

@@ -1,0 +1,10 @@
+@model Muctieu
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Chi tiết mục tiêu";
+}
+<div class="card"><div class="card-body">
+    <h4 class="card-title-vn">@Model.Tenmuctieu</h4>
+    <p>@Model.Sotienhientai.ToString("N0")đ / @Model.Sotienmuctieu.ToString("N0")đ</p>
+    <div class="progress"><div class="progress-bar bg-primary" style="width:@(Model.Sotienmuctieu == 0 ? 0 : Math.Min(100, Model.Sotienhientai / Model.Sotienmuctieu * 100))%"></div></div>
+</div></div>

@@ -1,0 +1,11 @@
+@model NoVaymuon
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Chi tiết nợ/vay";
+}
+<div class="card"><div class="card-body">
+    <h4 class="card-title-vn">@Model.Tendoitac</h4>
+    <p>Loại: @Model.Loaino</p>
+    <p>Đã trả: @Model.Sotiendatra.ToString("N0")đ / @Model.Sotiengoc.ToString("N0")đ</p>
+    <p>Trạng thái: @Model.Trangthai</p>
+</div></div>

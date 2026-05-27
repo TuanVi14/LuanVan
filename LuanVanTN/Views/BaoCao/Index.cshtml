@@ -1,0 +1,21 @@
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Báo cáo thống kê";
+}
+
+<div class="page-header"><h3 class="page-title">Báo cáo thống kê</h3></div>
+<div class="row">
+    <div class="col-lg-4 grid-margin stretch-card"><div class="card"><div class="card-body"><p class="text-muted">Tỷ lệ tiết kiệm</p><h3>34,6%</h3></div></div></div>
+    <div class="col-lg-4 grid-margin stretch-card"><div class="card"><div class="card-body"><p class="text-muted">Danh mục chi lớn nhất</p><h3>Ăn uống</h3></div></div></div>
+    <div class="col-lg-4 grid-margin stretch-card"><div class="card"><div class="card-body"><p class="text-muted">Tài sản ròng</p><h3>112.700.000đ</h3></div></div></div>
+</div>
+<div class="card"><div class="card-body"><h4 class="card-title-vn">Cơ cấu chi tiêu</h4><canvas id="reportChart" height="95"></canvas></div></div>
+
+@section Scripts {
+    <script>
+        const reportChart = document.getElementById('reportChart');
+        if (reportChart) {
+            new Chart(reportChart, { type: 'doughnut', data: { labels: ['Ăn uống', 'Hóa đơn', 'Mua sắm', 'Giải trí'], datasets: [{ data: [35, 25, 24, 16], backgroundColor: ['#fc424a', '#0090e7', '#ffab00', '#00d25b'] }] }, options: { legend: { labels: { fontColor: '#c7c7c7' } } } });
+        }
+    </script>
+}
