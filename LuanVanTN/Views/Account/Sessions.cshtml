@@ -1,0 +1,52 @@
+@model IReadOnlyList<SessionViewModel>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Thiet bi dang nhap";
+}
+
+<div class="page-header">
+    <h3 class="page-title">Thiet bi dang nhap</h3>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Thiet bi</th>
+                        <th>Trinh duyet</th>
+                        <th>IP</th>
+                        <th>Hoat dong cuoi</th>
+                        <th>Het han</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var session in Model)
+                {
+                    <tr>
+                        <td>
+                            @(string.IsNullOrWhiteSpace(session.ThietBi) ? "Thiet bi khong xac dinh" : session.ThietBi)
+                            @if (session.LaPhienHienTai)
+                            {
+                                <span class="badge badge-success ml-2">Hien tai</span>
+                            }
+                        </td>
+                        <td class="text-muted">@session.TrinhDuyet</td>
+                        <td>@session.DiaChiIp</td>
+                        <td>@session.NgayHoatDongCuoi.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@session.NgayHetHan.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-right">
+                            <form method="post" asp-action="RevokeSession" asp-route-id="@session.PhienId" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Dang xuat</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

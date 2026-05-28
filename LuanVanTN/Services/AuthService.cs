@@ -109,6 +109,89 @@ public class AuthService
         await _dbContext.SaveChangesAsync();
     }
 
+    public async Task<ProfileViewModel?> GetProfileAsync(int userId)
+    {
+        var user = await _dbContext.Nguoidungs.AsNoTracking().FirstOrDefaultAsync(x => x.Nguoidungid == userId);
+        if (user == null)
+        {
+            return null;
+        }
+
+        return new ProfileViewModel
+        {
+            HoTen = user.Hoten,
+            Email = user.Email,
+            AnhDaiDien = user.Anhdaidien,
+            NgaySinh = user.Ngaysinh,
+            GioiTinh = user.Gioitinh
+        };
+    }
+
+    public async Task<bool> UpdateProfileAsync(int userId, ProfileViewModel model)
+    {
+        var user = await _dbContext.Nguoidungs.FirstOrDefaultAsync(x => x.Nguoidungid == userId);
+        if (user == null)
+        {
+            return false;
+        }
+
+        user.Hoten = model.HoTen.Trim();
+        user.Anhdaidien = string.IsNullOrWhiteSpace(model.AnhDaiDien) ? null : model.AnhDaiDien.Trim();
+        user.Ngaysinh = model.NgaySinh;
+        user.Gioitinh = string.IsNullOrWhiteSpace(model.GioiTinh) ? null : model.GioiTinh.Trim();
+        user.Ngaycapnhat = DateTime.Now;
+        await _dbContext.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> ChangePasswordAsync(int userId, ChangePasswordViewModel model)
+    {
+        var user = await _dbContext.Nguoidungs.FirstOrDefaultAsync(x => x.Nguoidungid == userId);
+        if (user == null || string.IsNullOrWhiteSpace(user.Matkhauhash) || !BCrypt.Net.BCrypt.Verify(model.CurrentPassword, user.Matkhauhash))
+        {
+            return false;
+        }
+
+        user.Matkhauhash = BCrypt.Net.BCrypt.HashPassword(model.NewPassword);
+        user.Ngaycapnhat = DateTime.Now;
+        await _dbContext.SaveChangesAsync();
+        return true;
+    }
+
+    public Task<List<SessionViewModel>> GetSessionsAsync(int userId, int? currentSessionId)
+    {
+        return _dbContext.Phiendangnhaps
+            .AsNoTracking()
+            .Where(x => x.Nguoidungid == userId && x.Trangthai && x.Ngayhethan > DateTime.Now)
+            .OrderByDescending(x => x.Ngayhoatdongcuoi)
+            .Select(x => new SessionViewModel
+            {
+                PhienId = x.Phienid,
+                ThietBi = x.Thietbi,
+                TrinhDuyet = x.Trinhduyet,
+                DiaChiIp = x.Diachiip,
+                NgayTao = x.Ngaytao,
+                NgayHetHan = x.Ngayhethan,
+                NgayHoatDongCuoi = x.Ngayhoatdongcuoi,
+                LaPhienHienTai = currentSessionId.HasValue && x.Phienid == currentSessionId.Value
+            })
+            .ToListAsync();
+    }
+
+    public async Task<bool> RevokeSessionAsync(int userId, int sessionId)
+    {
+        var session = await _dbContext.Phiendangnhaps.FirstOrDefaultAsync(x => x.Nguoidungid == userId && x.Phienid == sessionId && x.Trangthai);
+        if (session == null)
+        {
+            return false;
+        }
+
+        session.Trangthai = false;
+        session.Ngayhoatdongcuoi = DateTime.Now;
+        await _dbContext.SaveChangesAsync();
+        return true;
+    }
+
     public bool IsTwoFactorEnabled(Nguoidung user)
     {
         var json = user.Cauhinhnguoidung?.Giatrimorong;

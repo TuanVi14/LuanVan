@@ -65,6 +65,20 @@
                     </div>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right navbar-dropdown preview-list" aria-labelledby="profileDropdown">
+                    <a class="dropdown-item preview-item" asp-controller="Account" asp-action="Profile">
+                        <div class="preview-thumbnail">
+                            <div class="preview-icon bg-dark rounded-circle"><i class="mdi mdi-account text-success"></i></div>
+                        </div>
+                        <div class="preview-item-content"><p class="preview-subject mb-1">Ho so ca nhan</p></div>
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item preview-item" asp-controller="Account" asp-action="Sessions">
+                        <div class="preview-thumbnail">
+                            <div class="preview-icon bg-dark rounded-circle"><i class="mdi mdi-monitor-cellphone text-info"></i></div>
+                        </div>
+                        <div class="preview-item-content"><p class="preview-subject mb-1">Thiet bi dang nhap</p></div>
+                    </a>
+                    <div class="dropdown-divider"></div>
                     <a class="dropdown-item preview-item" asp-controller="CauHinh" asp-action="Index">
                         <div class="preview-thumbnail">
                             <div class="preview-icon bg-dark rounded-circle"><i class="mdi mdi-settings text-primary"></i></div>

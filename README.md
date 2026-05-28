@@ -7,7 +7,7 @@ Ung dung ASP.NET Core MVC 8 quan ly tai chinh ca nhan, dung Entity Framework Cor
 - .NET 8 SDK hoac .NET 9 SDK co runtime ASP.NET Core 8
 - PostgreSQL 16
 - Extension `pgvector`
-- Script database: `docs/QLTC_v4_v5_merged.sql`
+- Script database: `QLTC_v4_v5_merged.sql`
 
 Project dang dung EF Core `8.0.26` va `Npgsql.EntityFrameworkCore.PostgreSQL` `8.0.11`, cung major version 8 nen phu hop voi target `net8.0`.
 
@@ -18,7 +18,7 @@ Tao database va cai extension truoc:
 ```powershell
 createdb -U postgres quanlytaichinhcanhan
 psql -U postgres -d quanlytaichinhcanhan -c "CREATE EXTENSION IF NOT EXISTS vector;"
-psql -U postgres -d quanlytaichinhcanhan -f docs/QLTC_v4_v5_merged.sql
+psql -U postgres -d quanlytaichinhcanhan -f QLTC_v4_v5_merged.sql
 ```
 
 Script hien gom 22 bang va cac view duoc code su dung, vi du `vw_giaodichchitiet`, `vw_ngansach`, `vw_muctieu`, `vw_no`, `vw_taisanrong`, `vw_cocautaisan`, `vw_khuyennghihientai`.
@@ -40,9 +40,13 @@ $env:ConnectionStrings__QLTaiChinh="Host=localhost;Port=5432;Database=quanlytaic
 Neu dung Gemini, Google OAuth hoac JWT secret, dat qua user-secrets/bien moi truong theo cac key:
 
 - `ExternalApis:GeminiApiKey`
-- `ExternalApis:GoogleOAuthClientId`
-- `ExternalApis:GoogleOAuthClientSecret`
+- `Authentication:Google:ClientId`
+- `Authentication:Google:ClientSecret`
 - `ExternalApis:JwtSecret`
+- `Email:Host`
+- `Email:Username`
+- `Email:Password`
+- `Email:FromEmail`
 
 ## Chay project
 
