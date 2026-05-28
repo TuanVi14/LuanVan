@@ -1,13 +1,14 @@
 @model NganSachFormViewModel
 <div class="card"><div class="card-body">
     <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
         <input asp-for="Ngansachid" type="hidden" />
         <div class="row">
-            <div class="form-group col-md-4"><label asp-for="Danhmucid"></label><select asp-for="Danhmucid" asp-items="Model.DanhMucOptions" class="form-control"></select></div>
-            <div class="form-group col-md-4"><label asp-for="Thang"></label><input asp-for="Thang" class="form-control" /></div>
-            <div class="form-group col-md-4"><label asp-for="Nam"></label><input asp-for="Nam" class="form-control" /></div>
-            <div class="form-group col-md-6"><label asp-for="Sotiengioihan"></label><input asp-for="Sotiengioihan" class="form-control" /></div>
-            <div class="form-group col-md-6"><label asp-for="Ghichu"></label><input asp-for="Ghichu" class="form-control" /></div>
+            <div class="form-group col-md-4"><label>Danh mục chi</label><select asp-for="Danhmucid" asp-items="Model.DanhMucOptions" class="form-control"></select><span asp-validation-for="Danhmucid" class="text-danger"></span></div>
+            <div class="form-group col-md-4"><label>Tháng</label><input asp-for="Thang" class="form-control" /><span asp-validation-for="Thang" class="text-danger"></span></div>
+            <div class="form-group col-md-4"><label>Năm</label><input asp-for="Nam" class="form-control" /><span asp-validation-for="Nam" class="text-danger"></span></div>
+            <div class="form-group col-md-6"><label>Số tiền giới hạn</label><input asp-for="Sotiengioihan" class="form-control" /><span asp-validation-for="Sotiengioihan" class="text-danger"></span></div>
+            <div class="form-group col-md-6"><label>Ghi chú</label><input asp-for="Ghichu" class="form-control" /></div>
         </div>
         <button class="btn btn-primary" type="submit">Lưu</button>
         <a class="btn btn-dark" asp-action="Index">Hủy</a>

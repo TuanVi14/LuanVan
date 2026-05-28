@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using QuanLyTaiChinhCaNhan;
 using QuanLyTaiChinhCaNhan.Data;
 using QuanLyTaiChinhCaNhan.Models.Entities;
 using QuanLyTaiChinhCaNhan.Models.ViewModels;
@@ -43,7 +44,11 @@ public class NganSachService
                 Sotiengioihan = x.Sotiengioihan,
                 Sotiendachitieu = x.Sotiendachitieu,
                 PhantramSudung = x.Sotiengioihan == 0 ? 0 : Math.Round(x.Sotiendachitieu / x.Sotiengioihan * 100, 1),
-                Trangthai = x.Sotiendachitieu >= x.Sotiengioihan ? "Vượt ngân sách" : x.Sotiendachitieu >= x.Sotiengioihan * 0.8m ? "Sắp vượt" : "Bình thường"
+                Trangthai = x.Sotiendachitieu >= x.Sotiengioihan
+                    ? AppConstants.NganSach.VuotNganSach
+                    : x.Sotiendachitieu >= x.Sotiengioihan * 0.8m
+                        ? AppConstants.NganSach.SapVuot
+                        : AppConstants.NganSach.BinhThuong
             })
             .ToListAsync();
     }

@@ -3,6 +3,8 @@ bin/
 obj/
 **/bin/
 **/obj/
+.build-check/
+**/.build-check/
 *.user
 *.suo
 *.log

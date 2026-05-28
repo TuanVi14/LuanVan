@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using QuanLyTaiChinhCaNhan;
 using QuanLyTaiChinhCaNhan.Data;
 using QuanLyTaiChinhCaNhan.Models.Entities;
 using QuanLyTaiChinhCaNhan.Models.ViewModels;
@@ -36,6 +37,8 @@ public class TaiKhoanService
 
     public async Task<Taikhoan> CreateAsync(int userId, TaiKhoanFormViewModel model)
     {
+        ValidateAccountType(model.Loaitaikhoan);
+
         var account = new Taikhoan
         {
             Nguoidungid = userId,
@@ -60,6 +63,8 @@ public class TaiKhoanService
 
     public async Task<bool> UpdateAsync(int userId, TaiKhoanFormViewModel model)
     {
+        ValidateAccountType(model.Loaitaikhoan);
+
         if (model.Taikhoanid is null)
         {
             return false;
@@ -87,15 +92,33 @@ public class TaiKhoanService
 
     public async Task<bool> DeactivateAsync(int id, int userId)
     {
+        return await SetStatusAsync(id, userId, false);
+    }
+
+    public async Task<bool> ActivateAsync(int id, int userId)
+    {
+        return await SetStatusAsync(id, userId, true);
+    }
+
+    private async Task<bool> SetStatusAsync(int id, int userId, bool isActive)
+    {
         var account = await GetAsync(id, userId);
         if (account == null)
         {
             return false;
         }
 
-        account.Trangthai = false;
+        account.Trangthai = isActive;
         account.Ngaycapnhat = DateTime.Now;
         await _dbContext.SaveChangesAsync();
         return true;
+    }
+
+    private static void ValidateAccountType(string type)
+    {
+        if (!AppConstants.TaiKhoan.All.Contains(type))
+        {
+            throw new ArgumentOutOfRangeException(nameof(type), type, "LoaiTaiKhoan khong khop CHECK constraint.");
+        }
     }
 }

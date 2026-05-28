@@ -2,9 +2,67 @@
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Chi tiết mục tiêu";
+    var percent = Model.Sotienmuctieu <= 0 ? 0 : Math.Min(100, Math.Round(Model.Sotienhientai / Model.Sotienmuctieu * 100, 1));
 }
-<div class="card"><div class="card-body">
-    <h4 class="card-title-vn">@Model.Tenmuctieu</h4>
-    <p>@Model.Sotienhientai.ToString("N0")đ / @Model.Sotienmuctieu.ToString("N0")đ</p>
-    <div class="progress"><div class="progress-bar bg-primary" style="width:@(Model.Sotienmuctieu == 0 ? 0 : Math.Min(100, Model.Sotienhientai / Model.Sotienmuctieu * 100))%"></div></div>
-</div></div>
+
+<div class="page-header">
+    <h3 class="page-title">Chi tiết mục tiêu</h3>
+    <div>
+        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Muctieuid">Sửa</a>
+        <a class="btn btn-dark" asp-action="Index">Quay lại</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-7 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title-vn">@Model.Tenmuctieu</h4>
+                <p>@(Model.Mota ?? "")</p>
+                <p>@MoneyHelper.FormatVnd(Model.Sotienhientai) / @MoneyHelper.FormatVnd(Model.Sotienmuctieu)</p>
+                <div class="progress"><div class="progress-bar bg-primary" style="width:@percent%"></div></div>
+                <p class="text-muted mt-2">@percent% hoàn thành</p>
+                <p>Ngày bắt đầu: @Model.Ngaybatdau.ToString("dd/MM/yyyy")</p>
+                <p>Ngày mục tiêu: @(Model.Ngaymuctieu?.ToString("dd/MM/yyyy") ?? "-")</p>
+                <p>Trạng thái: @Model.Trangthai</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title-vn">Nạp / rút tiền</h4>
+                <form method="post" asp-action="Nap" class="mb-3">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="Muctieuid" value="@Model.Muctieuid" />
+                    <div class="form-group"><label>Số tiền</label><input name="Sotien" class="form-control" /></div>
+                    <div class="form-group"><label>Ngày ghi nhận</label><input name="Ngaynap" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" /></div>
+                    <div class="form-group"><label>Ghi chú</label><input name="Ghichu" class="form-control" /></div>
+                    <button class="btn btn-success" type="submit">Nạp tiền</button>
+                    <button class="btn btn-warning" type="submit" formaction="@Url.Action("Rut", "MucTieu")">Rút tiền</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h4 class="card-title-vn">Lịch sử nạp/rút</h4>
+        <div class="table-responsive">
+            <table class="table table-dark-clean">
+                <thead><tr><th>Ngày</th><th class="text-right">Số tiền</th><th>Ghi chú</th></tr></thead>
+                <tbody>
+                @foreach (var item in Model.Napmuctieus.OrderByDescending(x => x.Ngaynap))
+                {
+                    <tr>
+                        <td>@item.Ngaynap.ToString("dd/MM/yyyy")</td>
+                        <td class="text-right">@MoneyHelper.FormatVnd(item.Sotien)</td>
+                        <td>@(item.Ghichu ?? "-")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

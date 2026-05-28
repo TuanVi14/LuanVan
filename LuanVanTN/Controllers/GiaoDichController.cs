@@ -25,7 +25,8 @@ public class GiaoDichController : AppControllerBase
             Filter = filter,
             Items = await _giaoDichService.GetListAsync(GetCurrentUserId(), filter),
             TaiKhoanOptions = await GetAccountOptionsAsync(),
-            DanhMucOptions = await GetCategoryOptionsAsync()
+            DanhMucOptions = await GetCategoryOptionsAsync(),
+            NhanTuOptions = await GetTagOptionsAsync(filter.NhanTuId)
         });
     }
 
@@ -52,9 +53,10 @@ public class GiaoDichController : AppControllerBase
         try
         {
             await _giaoDichService.CreateAsync(GetCurrentUserId(), model);
+            TempData["Success"] = "Đã thêm giao dịch.";
             return RedirectToAction(nameof(Index));
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
             return View(await BuildFormAsync(model));
@@ -82,7 +84,8 @@ public class GiaoDichController : AppControllerBase
             Mota = transaction.Mota,
             Hinhthucthanhtoan = transaction.Hinhthucthanhtoan,
             Vitri = transaction.Vitri,
-            Ghichu = transaction.Ghichu
+            Ghichu = transaction.Ghichu,
+            Nhantuids = transaction.GiaodichNhantus.Select(x => x.Nhantuid).ToList()
         }));
     }
 
@@ -97,13 +100,54 @@ public class GiaoDichController : AppControllerBase
 
         try
         {
-            return await _giaoDichService.UpdateAsync(GetCurrentUserId(), model) ? RedirectToAction(nameof(Index)) : NotFound();
+            if (!await _giaoDichService.UpdateAsync(GetCurrentUserId(), model))
+            {
+                return NotFound();
+            }
+
+            TempData["Success"] = "Đã cập nhật giao dịch.";
+            return RedirectToAction(nameof(Index));
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
             return View(await BuildFormAsync(model));
         }
+    }
+
+    public async Task<IActionResult> DownloadFile(int id)
+    {
+        var file = await _giaoDichService.GetAttachmentAsync(GetCurrentUserId(), id);
+        if (file == null)
+        {
+            return NotFound();
+        }
+
+        var physicalPath = _giaoDichService.GetPhysicalPath(file.Duongdanluutru);
+        if (!System.IO.File.Exists(physicalPath))
+        {
+            TempData["Error"] = "File dinh kem khong con ton tai tren may chu.";
+            return RedirectToAction(nameof(Details), new { id = file.Giaodichid });
+        }
+
+        return PhysicalFile(physicalPath, file.Loaifile, file.Tenfilegoc);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteFile(int id)
+    {
+        var file = await _giaoDichService.GetAttachmentAsync(GetCurrentUserId(), id);
+        if (file == null)
+        {
+            TempData["Error"] = "Khong tim thay file dinh kem.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var transactionId = file.Giaodichid;
+        await _giaoDichService.DeleteAttachmentAsync(GetCurrentUserId(), id);
+        TempData["Success"] = "Da xoa file dinh kem.";
+        return RedirectToAction(nameof(Details), new { id = transactionId });
     }
 
     [HttpPost]
@@ -111,6 +155,7 @@ public class GiaoDichController : AppControllerBase
     public async Task<IActionResult> Delete(long id)
     {
         await _giaoDichService.DeleteAsync(id, GetCurrentUserId());
+        TempData["Success"] = "Đã xóa giao dịch.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -118,6 +163,7 @@ public class GiaoDichController : AppControllerBase
     {
         model.TaiKhoanOptions = await GetAccountOptionsAsync();
         model.DanhMucOptions = await GetCategoryOptionsAsync();
+        model.NhanTuOptions = await GetTagOptionsAsync(null, model.Nhantuids);
         return model;
     }
 
@@ -131,5 +177,12 @@ public class GiaoDichController : AppControllerBase
     {
         return (await _danhMucService.GetByUserAsync(GetCurrentUserId()))
             .Select(x => new SelectListItem($"{x.Tendanhmuc} ({x.Loaidanhmuc})", x.Danhmucid.ToString()));
+    }
+
+    private async Task<IEnumerable<SelectListItem>> GetTagOptionsAsync(int? selectedId = null, IEnumerable<int>? selectedIds = null)
+    {
+        var selected = selectedIds?.ToHashSet() ?? [];
+        return (await _giaoDichService.GetTagsAsync(GetCurrentUserId()))
+            .Select(x => new SelectListItem(x.Tennhantu, x.Nhantuid.ToString(), selectedId == x.Nhantuid || selected.Contains(x.Nhantuid)));
     }
 }

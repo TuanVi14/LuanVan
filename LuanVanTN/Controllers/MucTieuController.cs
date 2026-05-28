@@ -42,6 +42,7 @@ public class MucTieuController : AppControllerBase
         }
 
         await _mucTieuService.CreateAsync(GetCurrentUserId(), model);
+        TempData["Success"] = "Đã thêm mục tiêu.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -77,19 +78,63 @@ public class MucTieuController : AppControllerBase
             return View(await BuildFormAsync(model));
         }
 
-        return await _mucTieuService.UpdateAsync(GetCurrentUserId(), model) ? RedirectToAction(nameof(Index)) : NotFound();
+        if (!await _mucTieuService.UpdateAsync(GetCurrentUserId(), model))
+        {
+            return NotFound();
+        }
+
+        TempData["Success"] = "Đã cập nhật mục tiêu.";
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> NapTien(TraNoFormViewModel model)
+    public async Task<IActionResult> NapTien(NapMucTieuFormViewModel model)
     {
-        if (ModelState.IsValid)
+        return await SaveGoalEntryAsync(model, isWithdraw: false);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Nap(NapMucTieuFormViewModel model)
+    {
+        return await SaveGoalEntryAsync(model, isWithdraw: false);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Rut(NapMucTieuFormViewModel model)
+    {
+        return await SaveGoalEntryAsync(model, isWithdraw: true);
+    }
+
+    private async Task<IActionResult> SaveGoalEntryAsync(NapMucTieuFormViewModel model, bool isWithdraw)
+    {
+        if (!ModelState.IsValid)
         {
-            await _mucTieuService.AddMoneyAsync(GetCurrentUserId(), model);
+            TempData["Error"] = "Vui long nhap so tien va ngay ghi nhan hop le.";
+            return RedirectToAction(nameof(Details), new { id = model.Muctieuid });
         }
 
-        return RedirectToAction(nameof(Details), new { id = model.Noid });
+        try
+        {
+            if (isWithdraw)
+            {
+                await _mucTieuService.WithdrawAsync(GetCurrentUserId(), model);
+                TempData["Success"] = "Da rut tien khoi muc tieu.";
+            }
+            else
+            {
+                await _mucTieuService.AddContributionAsync(GetCurrentUserId(), model);
+                TempData["Success"] = "Da nap tien vao muc tieu.";
+            }
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException)
+        {
+            TempData["Error"] = ex.Message;
+        }
+
+        return RedirectToAction(nameof(Details), new { id = model.Muctieuid });
     }
 
     [HttpPost]
@@ -97,6 +142,7 @@ public class MucTieuController : AppControllerBase
     public async Task<IActionResult> Delete(int id)
     {
         await _mucTieuService.DeleteAsync(id, GetCurrentUserId());
+        TempData["Success"] = "Đã xóa mục tiêu.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -104,6 +150,14 @@ public class MucTieuController : AppControllerBase
     {
         model.TaiKhoanOptions = (await _taiKhoanService.GetByUserAsync(GetCurrentUserId()))
             .Select(x => new SelectListItem(x.Tentaikhoan, x.Taikhoanid.ToString()));
+        model.LoaiMucTieuOptions =
+        [
+            new SelectListItem("Tiết kiệm", AppConstants.MucTieu.TietKiem),
+            new SelectListItem("Mua sắm", AppConstants.MucTieu.MuaSam),
+            new SelectListItem("Du lịch", AppConstants.MucTieu.DuLich),
+            new SelectListItem("Khẩn cấp", AppConstants.MucTieu.KhanCap),
+            new SelectListItem("Khác", AppConstants.MucTieu.Khac)
+        ];
         return model;
     }
 }

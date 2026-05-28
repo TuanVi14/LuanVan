@@ -1,0 +1,67 @@
+@model IReadOnlyList<Giaodichdinhky>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Giao dịch định kỳ";
+}
+
+<div class="page-header">
+    <h3 class="page-title">Giao dịch định kỳ</h3>
+    <a class="btn btn-primary" asp-action="Create"><i class="mdi mdi-plus"></i> Thêm định kỳ</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-dark-clean">
+                <thead>
+                    <tr>
+                        <th>Nội dung</th>
+                        <th>Loại</th>
+                        <th>Tài khoản</th>
+                        <th>Danh mục</th>
+                        <th>Chu kỳ</th>
+                        <th>Lần tiếp theo</th>
+                        <th>Đã tạo</th>
+                        <th>Trạng thái</th>
+                        <th class="text-right">Số tiền</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@(string.IsNullOrWhiteSpace(item.Mota) ? "-" : item.Mota)</td>
+                        <td><span class="badge @(item.Loaigiaodich == AppConstants.GiaoDich.Thu ? "badge-success" : "badge-danger")">@item.Loaigiaodich</span></td>
+                        <td>@item.Taikhoan.Tentaikhoan</td>
+                        <td>@item.Danhmuc.Tendanhmuc</td>
+                        <td>@item.Chuky</td>
+                        <td>@(item.Ngaythuchientieptheo?.ToString("dd/MM/yyyy") ?? "-")</td>
+                        <td>@item.Solandatao</td>
+                        <td><span class="badge @(item.Trangthai ? "badge-success" : "badge-secondary")">@(item.Trangthai ? "Đang chạy" : "Tạm dừng")</span></td>
+                        <td class="text-right">@MoneyHelper.FormatVnd(item.Sotien)</td>
+                        <td class="text-right">
+                            <a class="btn btn-outline-secondary btn-sm" asp-action="Details" asp-route-id="@item.Dinhkyid">Chi tiết</a>
+                            <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@item.Dinhkyid">Sửa</a>
+                            @if (item.Trangthai)
+                            {
+                                <form class="d-inline" method="post" asp-action="Pause" asp-route-id="@item.Dinhkyid">
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn btn-outline-warning btn-sm" type="submit">Tạm dừng</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form class="d-inline" method="post" asp-action="Activate" asp-route-id="@item.Dinhkyid">
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn btn-outline-success btn-sm" type="submit">Kích hoạt</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

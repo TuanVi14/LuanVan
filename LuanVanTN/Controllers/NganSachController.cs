@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using QuanLyTaiChinhCaNhan;
 using QuanLyTaiChinhCaNhan.Models.ViewModels;
 using QuanLyTaiChinhCaNhan.Services;
 
@@ -9,13 +10,11 @@ public class NganSachController : AppControllerBase
 {
     private readonly NganSachService _nganSachService;
     private readonly DanhMucService _danhMucService;
-    private readonly AIBudgetService _aIBudgetService;
 
-    public NganSachController(NganSachService nganSachService, DanhMucService danhMucService, AIBudgetService aIBudgetService)
+    public NganSachController(NganSachService nganSachService, DanhMucService danhMucService)
     {
         _nganSachService = nganSachService;
         _danhMucService = danhMucService;
-        _aIBudgetService = aIBudgetService;
     }
 
     public async Task<IActionResult> Index()
@@ -28,6 +27,12 @@ public class NganSachController : AppControllerBase
         return View(await BuildFormAsync(new NganSachFormViewModel()));
     }
 
+    public async Task<IActionResult> Details(int id)
+    {
+        var budget = await _nganSachService.GetAsync(id, GetCurrentUserId());
+        return budget == null ? NotFound() : View(budget);
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(NganSachFormViewModel model)
@@ -38,6 +43,7 @@ public class NganSachController : AppControllerBase
         }
 
         await _nganSachService.UpsertAsync(GetCurrentUserId(), model);
+        TempData["Success"] = "Đã lưu ngân sách.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -70,6 +76,7 @@ public class NganSachController : AppControllerBase
         }
 
         await _nganSachService.UpsertAsync(GetCurrentUserId(), model);
+        TempData["Success"] = "Đã cập nhật ngân sách.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -78,20 +85,13 @@ public class NganSachController : AppControllerBase
     public async Task<IActionResult> Delete(int id)
     {
         await _nganSachService.DeleteAsync(id, GetCurrentUserId());
-        return RedirectToAction(nameof(Index));
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ApplyAISuggestions()
-    {
-        await _aIBudgetService.ApplySuggestionsAsync(GetCurrentUserId());
+        TempData["Success"] = "Đã xóa ngân sách.";
         return RedirectToAction(nameof(Index));
     }
 
     private async Task<NganSachFormViewModel> BuildFormAsync(NganSachFormViewModel model)
     {
-        model.DanhMucOptions = (await _danhMucService.GetByUserAsync(GetCurrentUserId(), "Chi"))
+        model.DanhMucOptions = (await _danhMucService.GetByUserAsync(GetCurrentUserId(), AppConstants.GiaoDich.Chi))
             .Select(x => new SelectListItem(x.Tendanhmuc, x.Danhmucid.ToString()));
         return model;
     }

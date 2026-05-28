@@ -1,0 +1,79 @@
+@model GiaoDichDinhKyFormViewModel
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input asp-for="Dinhkyid" type="hidden" />
+            <div class="row">
+                <div class="form-group col-md-4">
+                    <label>Loại giao dịch</label>
+                    <select asp-for="Loaigiaodich" class="form-control">
+                        <option value="@AppConstants.GiaoDich.Thu">Thu</option>
+                        <option value="@AppConstants.GiaoDich.Chi">Chi</option>
+                    </select>
+                    <span asp-validation-for="Loaigiaodich" class="text-danger"></span>
+                </div>
+                <div class="form-group col-md-4">
+                    <label>Tài khoản</label>
+                    <select asp-for="Taikhoanid" asp-items="Model.TaiKhoanOptions" class="form-control"></select>
+                    <span asp-validation-for="Taikhoanid" class="text-danger"></span>
+                </div>
+                <div class="form-group col-md-4">
+                    <label>Danh mục</label>
+                    <select asp-for="Danhmucid" asp-items="Model.DanhMucOptions" class="form-control"></select>
+                    <span asp-validation-for="Danhmucid" class="text-danger"></span>
+                </div>
+                <div class="form-group col-md-4">
+                    <label>Số tiền</label>
+                    <input asp-for="Sotien" class="form-control" />
+                    <span asp-validation-for="Sotien" class="text-danger"></span>
+                </div>
+                <div class="form-group col-md-4">
+                    <label>Chu kỳ</label>
+                    <select asp-for="Chuky" asp-items="Model.ChuKyOptions" class="form-control"></select>
+                    <span asp-validation-for="Chuky" class="text-danger"></span>
+                </div>
+                <div class="form-group col-md-4">
+                    <label>Hình thức thanh toán</label>
+                    <select asp-for="Hinhthucthanhtoan" class="form-control">
+                        <option value="">Không chọn</option>
+                        <option value="TienMat">Tiền mặt</option>
+                        <option value="ChuyenKhoan">Chuyển khoản</option>
+                        <option value="TheTinDung">Thẻ tín dụng</option>
+                        <option value="TheGhiNo">Thẻ ghi nợ</option>
+                        <option value="ViDienTu">Ví điện tử</option>
+                        <option value="QR">QR</option>
+                        <option value="Khac">Khác</option>
+                    </select>
+                </div>
+                <div class="form-group col-md-4">
+                    <label>Ngày bắt đầu</label>
+                    <input asp-for="Ngaybatdau" type="date" class="form-control" />
+                </div>
+                <div class="form-group col-md-4">
+                    <label>Ngày kết thúc</label>
+                    <input asp-for="Ngayketthuc" type="date" class="form-control" />
+                </div>
+                <div class="form-group col-md-4">
+                    <label>Ngày thực hiện tiếp theo</label>
+                    <input asp-for="Ngaythuchientieptheo" type="date" class="form-control" />
+                </div>
+                <div class="form-group col-md-12">
+                    <label>Nội dung</label>
+                    <input asp-for="Mota" class="form-control" />
+                    <span asp-validation-for="Mota" class="text-danger"></span>
+                </div>
+                <div class="form-group col-md-12">
+                    <div class="form-check">
+                        <label class="form-check-label">
+                            <input asp-for="Trangthai" class="form-check-input" /> Kích hoạt
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary" type="submit">Lưu</button>
+            <a class="btn btn-dark" asp-action="Index">Hủy</a>
+        </form>
+    </div>
+</div>

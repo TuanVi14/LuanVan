@@ -17,6 +17,14 @@
             <partial name="_Navbar" />
             <div class="main-panel">
                 <div class="content-wrapper">
+                    @if (TempData["Success"] is string success)
+                    {
+                        <div class="alert alert-success">@success</div>
+                    }
+                    @if (TempData["Error"] is string error)
+                    {
+                        <div class="alert alert-danger">@error</div>
+                    }
                     @RenderBody()
                 </div>
                 <partial name="_Footer" />

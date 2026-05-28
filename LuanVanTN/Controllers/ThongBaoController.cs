@@ -24,4 +24,13 @@ public class ThongBaoController : AppControllerBase
         await _thongBaoService.MarkAsReadAsync(id, GetCurrentUserId());
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MarkAllAsRead()
+    {
+        await _thongBaoService.MarkAllAsReadAsync(GetCurrentUserId());
+        TempData["Success"] = "Đã đánh dấu tất cả thông báo là đã đọc.";
+        return RedirectToAction(nameof(Index));
+    }
 }

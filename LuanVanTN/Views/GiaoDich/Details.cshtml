@@ -3,10 +3,74 @@
     Layout = "_Layout";
     ViewData["Title"] = "Chi tiết giao dịch";
 }
-<div class="card"><div class="card-body">
-    <h4 class="card-title-vn">@Model.Mota</h4>
-    <p>Ngày: @Model.Ngaygiaodich.ToString("dd/MM/yyyy")</p>
-    <p>Số tiền: @Model.Sotien.ToString("N0")đ</p>
-    <p>Loại: @Model.Loaigiaodich</p>
-    <p>Tài khoản: @Model.Taikhoan.Tentaikhoan</p>
-</div></div>
+
+<div class="page-header">
+    <h3 class="page-title">Chi tiết giao dịch</h3>
+    <div>
+        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Giaodichid">Sửa</a>
+        <a class="btn btn-dark" asp-action="Index">Quay lại</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h4 class="card-title-vn">@(string.IsNullOrWhiteSpace(Model.Mota) ? "Giao dịch" : Model.Mota)</h4>
+        <p>Ngày giao dịch: @Model.Ngaygiaodich.ToString("dd/MM/yyyy") @Model.Giogiaodich?.ToString("HH:mm")</p>
+        <p>Loại: @Model.Loaigiaodich</p>
+        <p>Số tiền: @MoneyHelper.FormatVnd(Model.Sotien)</p>
+        <p>Tài khoản nguồn: @Model.Taikhoan.Tentaikhoan</p>
+        <p>Tài khoản nhận: @(Model.Taikhoannhan?.Tentaikhoan ?? "-")</p>
+        <p>Danh mục: @Model.Danhmuc.Tendanhmuc</p>
+        <p>Hình thức thanh toán: @(Model.Hinhthucthanhtoan ?? "-")</p>
+        <p>Ghi chú: @(Model.Ghichu ?? "-")</p>
+        <div>
+            <span>Nhãn: </span>
+            @if (Model.GiaodichNhantus.Count == 0)
+            {
+                <span>-</span>
+            }
+            else
+            {
+                foreach (var tag in Model.GiaodichNhantus.Select(x => x.Nhantu.Tennhantu))
+                {
+                    <span class="badge badge-outline-info mr-1">@tag</span>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h4 class="card-title-vn">File hóa đơn / biên lai</h4>
+        @if (Model.Filedinhkems.Count == 0)
+        {
+            <p class="text-muted mb-0">Chưa có file đính kèm.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-dark-clean">
+                    <thead><tr><th>Tên file</th><th>Loại</th><th class="text-right">Dung lượng</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var file in Model.Filedinhkems.OrderByDescending(x => x.Ngaytao))
+                    {
+                        <tr>
+                            <td>@file.Tenfilegoc</td>
+                            <td>@file.Loaifile</td>
+                            <td class="text-right">@($"{file.Kichthuoc / 1024m:N1} KB")</td>
+                            <td class="text-right">
+                                <a class="btn btn-outline-secondary btn-sm" asp-action="DownloadFile" asp-route-id="@file.Fileid">Xem / tải</a>
+                                <form class="d-inline" method="post" asp-action="DeleteFile" asp-route-id="@file.Fileid">
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn btn-outline-danger btn-sm" type="submit">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

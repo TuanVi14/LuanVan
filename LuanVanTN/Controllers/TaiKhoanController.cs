@@ -39,6 +39,7 @@ public class TaiKhoanController : AppControllerBase
         }
 
         await _taiKhoanService.CreateAsync(GetCurrentUserId(), model);
+        TempData["Success"] = "Đã thêm tài khoản.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -74,7 +75,13 @@ public class TaiKhoanController : AppControllerBase
             return View(model);
         }
 
-        return await _taiKhoanService.UpdateAsync(GetCurrentUserId(), model) ? RedirectToAction(nameof(Index)) : NotFound();
+        if (!await _taiKhoanService.UpdateAsync(GetCurrentUserId(), model))
+        {
+            return NotFound();
+        }
+
+        TempData["Success"] = "Đã cập nhật tài khoản.";
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
@@ -82,6 +89,16 @@ public class TaiKhoanController : AppControllerBase
     public async Task<IActionResult> Deactivate(int id)
     {
         await _taiKhoanService.DeactivateAsync(id, GetCurrentUserId());
+        TempData["Success"] = "Đã khóa tài khoản.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Activate(int id)
+    {
+        await _taiKhoanService.ActivateAsync(id, GetCurrentUserId());
+        TempData["Success"] = "Đã kích hoạt tài khoản.";
         return RedirectToAction(nameof(Index));
     }
 }

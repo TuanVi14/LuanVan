@@ -11,10 +11,10 @@
                 <h4 class="card-title-vn">Đăng ký</h4>
                 <form asp-action="Register" method="post">
                     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                    <div class="form-group"><label asp-for="HoTen"></label><input asp-for="HoTen" class="form-control" /></div>
-                    <div class="form-group"><label asp-for="Email"></label><input asp-for="Email" class="form-control" /></div>
-                    <div class="form-group"><label asp-for="Password"></label><input asp-for="Password" class="form-control" /></div>
-                    <div class="form-group"><label asp-for="ConfirmPassword"></label><input asp-for="ConfirmPassword" class="form-control" /></div>
+                    <div class="form-group"><label>Họ tên</label><input asp-for="HoTen" class="form-control" /></div>
+                    <div class="form-group"><label>Email</label><input asp-for="Email" class="form-control" /></div>
+                    <div class="form-group"><label>Mật khẩu</label><input asp-for="Password" class="form-control" /></div>
+                    <div class="form-group"><label>Xác nhận mật khẩu</label><input asp-for="ConfirmPassword" class="form-control" /></div>
                     <button class="btn btn-primary" type="submit">Tạo tài khoản</button>
                     <a class="btn btn-dark" asp-action="Login">Đăng nhập</a>
                 </form>

@@ -24,6 +24,12 @@ public class DanhMucController : AppControllerBase
         return View(await BuildFormAsync(new DanhMucFormViewModel()));
     }
 
+    public async Task<IActionResult> Details(int id)
+    {
+        var category = await _danhMucService.GetAsync(id, GetCurrentUserId());
+        return category == null ? NotFound() : View(category);
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(DanhMucFormViewModel model)
@@ -34,6 +40,7 @@ public class DanhMucController : AppControllerBase
         }
 
         await _danhMucService.CreateAsync(GetCurrentUserId(), model);
+        TempData["Success"] = "Đã thêm danh mục.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -64,7 +71,13 @@ public class DanhMucController : AppControllerBase
             return View(await BuildFormAsync(model));
         }
 
-        return await _danhMucService.UpdateAsync(GetCurrentUserId(), model) ? RedirectToAction(nameof(Index)) : NotFound();
+        if (!await _danhMucService.UpdateAsync(GetCurrentUserId(), model))
+        {
+            return NotFound();
+        }
+
+        TempData["Success"] = "Đã cập nhật danh mục.";
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
@@ -72,14 +85,24 @@ public class DanhMucController : AppControllerBase
     public async Task<IActionResult> Deactivate(int id)
     {
         await _danhMucService.DeactivateAsync(id, GetCurrentUserId());
+        TempData["Success"] = "Đã khóa danh mục.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Activate(int id)
+    {
+        await _danhMucService.ActivateAsync(id, GetCurrentUserId());
+        TempData["Success"] = "Đã kích hoạt danh mục.";
         return RedirectToAction(nameof(Index));
     }
 
     private async Task<DanhMucFormViewModel> BuildFormAsync(DanhMucFormViewModel model)
     {
-        var categories = await _danhMucService.GetByUserAsync(GetCurrentUserId());
+        var categories = await _danhMucService.GetByUserAsync(GetCurrentUserId(), model.Loaidanhmuc);
         model.DanhMucChaOptions = categories
-            .Where(x => x.Danhmucid != model.Danhmucid)
+            .Where(x => x.Danhmucid != model.Danhmucid && x.Danhmucchaid == null)
             .Select(x => new SelectListItem(x.Tendanhmuc, x.Danhmucid.ToString()));
         return model;
     }

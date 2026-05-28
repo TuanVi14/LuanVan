@@ -39,6 +39,7 @@ public class NoVayMuonController : AppControllerBase
         }
 
         await _noVayMuonService.CreateAsync(GetCurrentUserId(), model);
+        TempData["Success"] = "Đã thêm khoản nợ/vay.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -75,7 +76,13 @@ public class NoVayMuonController : AppControllerBase
             return View(model);
         }
 
-        return await _noVayMuonService.UpdateAsync(GetCurrentUserId(), model) ? RedirectToAction(nameof(Index)) : NotFound();
+        if (!await _noVayMuonService.UpdateAsync(GetCurrentUserId(), model))
+        {
+            return NotFound();
+        }
+
+        TempData["Success"] = "Đã cập nhật khoản nợ/vay.";
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
@@ -85,6 +92,7 @@ public class NoVayMuonController : AppControllerBase
         if (ModelState.IsValid)
         {
             await _noVayMuonService.AddPaymentAsync(GetCurrentUserId(), model);
+            TempData["Success"] = "Đã ghi nhận trả nợ.";
         }
 
         return RedirectToAction(nameof(Details), new { id = model.Noid });
@@ -95,6 +103,7 @@ public class NoVayMuonController : AppControllerBase
     public async Task<IActionResult> Delete(int id)
     {
         await _noVayMuonService.DeleteAsync(id, GetCurrentUserId());
+        TempData["Success"] = "Đã xóa khoản nợ/vay.";
         return RedirectToAction(nameof(Index));
     }
 }

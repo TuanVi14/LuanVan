@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using QuanLyTaiChinhCaNhan;
 using QuanLyTaiChinhCaNhan.Data;
 using QuanLyTaiChinhCaNhan.Models.Entities;
 using QuanLyTaiChinhCaNhan.Models.ViewModels;
@@ -30,6 +31,8 @@ public class NoVayMuonService
 
     public async Task<NoVaymuon> CreateAsync(int userId, NoVayMuonFormViewModel model)
     {
+        ValidateDebtValues(model.Loaino, model.Trangthai);
+
         var debt = new NoVaymuon
         {
             Nguoidungid = userId,
@@ -54,6 +57,8 @@ public class NoVayMuonService
 
     public async Task<bool> UpdateAsync(int userId, NoVayMuonFormViewModel model)
     {
+        ValidateDebtValues(model.Loaino, model.Trangthai);
+
         if (model.Noid is null)
         {
             return false;
@@ -79,12 +84,22 @@ public class NoVayMuonService
         return true;
     }
 
+    private static void ValidateDebtValues(string type, string status)
+    {
+        if (!AppConstants.NoVayMuon.AllTypes.Contains(type))
+        {
+            throw new ArgumentOutOfRangeException(nameof(type), type, "No_VayMuon.LoaiNo khong khop CHECK constraint.");
+        }
+
+        if (!AppConstants.NoVayMuon.AllStatuses.Contains(status))
+        {
+            throw new ArgumentOutOfRangeException(nameof(status), status, "No_VayMuon.TrangThai khong khop CHECK constraint.");
+        }
+    }
+
     public async Task AddPaymentAsync(int userId, TraNoFormViewModel model)
     {
         var debt = await GetAsync(model.Noid, userId) ?? throw new InvalidOperationException("Không tìm thấy khoản nợ/vay.");
-        debt.Sotiendatra += model.Sotientra;
-        debt.Trangthai = debt.Sotiendatra >= debt.Sotiengoc ? "DaTra" : "DangTra";
-        debt.Ngaycapnhat = DateTime.Now;
 
         _dbContext.Lichsutranos.Add(new Lichsutrano
         {

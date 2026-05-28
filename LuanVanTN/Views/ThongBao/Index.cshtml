@@ -1,13 +1,49 @@
+@model IReadOnlyList<Thongbao>
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Thông báo";
 }
 
-<div class="page-header"><h3 class="page-title">Thông báo</h3></div>
-<div class="card"><div class="card-body">
-    <div class="list-group">
-        <div class="list-group-item bg-dark text-white border-secondary"><div class="d-flex justify-content-between"><strong>Ngân sách mua sắm sắp vượt</strong><span class="badge badge-warning">Chưa đọc</span></div><p class="text-muted mb-0">Bạn đã dùng 86% ngân sách mua sắm tháng này.</p></div>
-        <div class="list-group-item bg-dark text-white border-secondary"><div class="d-flex justify-content-between"><strong>Đến hạn trả góp</strong><span class="badge badge-warning">Chưa đọc</span></div><p class="text-muted mb-0">Khoản trả góp điện thoại đến hạn trong 3 ngày.</p></div>
-        <div class="list-group-item bg-dark text-white border-secondary"><div class="d-flex justify-content-between"><strong>Báo cáo tuần đã sẵn sàng</strong><span class="badge badge-success">Đã đọc</span></div><p class="text-muted mb-0">Tỷ lệ tiết kiệm tuần này tăng 4%.</p></div>
+<div class="page-header">
+    <h3 class="page-title">Thông báo</h3>
+    <form method="post" asp-action="MarkAllAsRead">
+        @Html.AntiForgeryToken()
+        <button class="btn btn-outline-primary" type="submit">Đánh dấu tất cả đã đọc</button>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        @if (!Model.Any())
+        {
+            <p class="text-muted mb-0">Chưa có thông báo.</p>
+        }
+        else
+        {
+            <div class="list-group">
+                @foreach (var item in Model)
+                {
+                    <div class="list-group-item bg-dark text-white border-secondary">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>@item.Tieude</strong>
+                                <p class="text-muted mb-1">@item.Noidung</p>
+                                <small class="text-muted">@item.Ngaytao.ToString("dd/MM/yyyy HH:mm")</small>
+                            </div>
+                            <div class="text-right">
+                                <span class="badge @(item.Dadoc ? "badge-success" : "badge-warning")">@(item.Dadoc ? "Đã đọc" : "Chưa đọc")</span>
+                                @if (!item.Dadoc)
+                                {
+                                    <form method="post" asp-action="MarkAsRead" asp-route-id="@item.Thongbaoid" class="mt-2">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-outline-secondary btn-sm" type="submit">Đánh dấu đã đọc</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
     </div>
-</div></div>
+</div>

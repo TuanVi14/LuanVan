@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using QuanLyTaiChinhCaNhan;
 using QuanLyTaiChinhCaNhan.Data;
 using QuanLyTaiChinhCaNhan.Models.Entities;
 using QuanLyTaiChinhCaNhan.Models.ViewModels;
@@ -30,6 +31,9 @@ public class MucTieuService
 
     public async Task<Muctieu> CreateAsync(int userId, MucTieuFormViewModel model)
     {
+        ValidateGoalType(model.Loaimuctieu);
+        ValidateGoalStatus(model.Trangthai);
+
         var goal = new Muctieu
         {
             Nguoidungid = userId,
@@ -53,6 +57,9 @@ public class MucTieuService
 
     public async Task<bool> UpdateAsync(int userId, MucTieuFormViewModel model)
     {
+        ValidateGoalType(model.Loaimuctieu);
+        ValidateGoalStatus(model.Trangthai);
+
         if (model.Muctieuid is null)
         {
             return false;
@@ -77,23 +84,53 @@ public class MucTieuService
         return true;
     }
 
-    public async Task AddMoneyAsync(int userId, TraNoFormViewModel model)
+    private static void ValidateGoalStatus(string status)
     {
-        var goal = await GetAsync(model.Noid, userId) ?? throw new InvalidOperationException("Không tìm thấy mục tiêu.");
-        goal.Sotienhientai += model.Sotientra;
-        if (goal.Sotienhientai >= goal.Sotienmuctieu)
+        if (!AppConstants.MucTieu.AllStatuses.Contains(status))
         {
-            goal.Trangthai = "HoanThanh";
-            goal.Ngayhoanthanh = model.Ngaytra;
+            throw new ArgumentOutOfRangeException(nameof(status), status, "MucTieu.TrangThai khong khop CHECK constraint.");
         }
+    }
+
+    private static void ValidateGoalType(string type)
+    {
+        if (!AppConstants.MucTieu.AllTypes.Contains(type))
+        {
+            throw new ArgumentOutOfRangeException(nameof(type), type, "MucTieu.LoaiMucTieu khong hop le.");
+        }
+    }
+
+    public Task AddContributionAsync(int userId, NapMucTieuFormViewModel model)
+    {
+        return AddGoalEntryAsync(userId, model, Math.Abs(model.Sotien));
+    }
+
+    public Task WithdrawAsync(int userId, NapMucTieuFormViewModel model)
+    {
+        return AddGoalEntryAsync(userId, model, -Math.Abs(model.Sotien));
+    }
+
+    private async Task AddGoalEntryAsync(int userId, NapMucTieuFormViewModel model, decimal amount)
+    {
+        if (model.Sotien <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(model.Sotien), "So tien phai lon hon 0.");
+        }
+
+        if (model.Ngaynap > DateOnly.FromDateTime(DateTime.Today.AddDays(1)))
+        {
+            throw new ArgumentOutOfRangeException(nameof(model.Ngaynap), "Ngay ghi nhan khong hop le.");
+        }
+
+        _ = await GetAsync(model.Muctieuid, userId) ?? throw new InvalidOperationException("Khong tim thay muc tieu.");
 
         _dbContext.Napmuctieus.Add(new Napmuctieu
         {
-            Muctieuid = goal.Muctieuid,
+            Muctieuid = model.Muctieuid,
             Nguoidungid = userId,
-            Sotien = model.Sotientra,
-            Ngaynap = model.Ngaytra,
-            Ghichu = model.Ghichu,
+            Sotien = amount,
+            Ngaynap = model.Ngaynap,
+            Ghichu = string.IsNullOrWhiteSpace(model.Ghichu) ? null : model.Ghichu.Trim(),
             Ngaytao = DateTime.Now
         });
 

@@ -21,14 +21,40 @@ public class AIAdvisorController : AppControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Generate()
     {
-        await _aIAdvisorService.GenerateFallbackAsync(GetCurrentUserId());
+        await _aIAdvisorService.GenerateAsync(GetCurrentUserId());
         return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Feedback(int id, short value)
+    public async Task<IActionResult> Feedback(int khuyenNghiID, short feedback, string? ghiChu)
     {
+        try
+        {
+            var saved = await _aIAdvisorService.SaveFeedbackAsync(GetCurrentUserId(), khuyenNghiID, feedback, ghiChu);
+            if (WantsJson())
+            {
+                return Json(new { success = saved });
+            }
+
+            TempData[saved ? "Success" : "Error"] = saved ? "Da ghi nhan phan hoi." : "Khong tim thay khuyen nghi.";
+        }
+        catch (ArgumentOutOfRangeException ex)
+        {
+            if (WantsJson())
+            {
+                return BadRequest(new { success = false, message = ex.Message });
+            }
+
+            TempData["Error"] = ex.Message;
+        }
+
         return RedirectToAction(nameof(Index));
+    }
+
+    private bool WantsJson()
+    {
+        return Request.Headers.Accept.Any(x => x?.Contains("application/json", StringComparison.OrdinalIgnoreCase) == true) ||
+               Request.Headers.XRequestedWith == "XMLHttpRequest";
     }
 }

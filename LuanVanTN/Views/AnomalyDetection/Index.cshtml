@@ -1,3 +1,4 @@
+@model IReadOnlyList<AnomalyAlertViewModel>
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Phát hiện bất thường";
@@ -7,10 +8,23 @@
 <div class="card"><div class="card-body">
     <div class="table-responsive">
         <table class="table table-dark-clean">
-            <thead><tr><th>Thời điểm</th><th>Giao dịch</th><th>Lý do cảnh báo</th><th>Mức độ</th></tr></thead>
+            <thead><tr><th>Thời điểm</th><th>Giao dịch</th><th>Lý do cảnh báo</th><th>Điểm rủi ro</th><th>Mức độ</th><th></th></tr></thead>
             <tbody>
-                <tr><td>26/05/2026</td><td>Mua sắm 4.800.000đ</td><td>Cao hơn trung bình danh mục 3,2 lần</td><td><span class="badge badge-danger">Cao</span></td></tr>
-                <tr><td>24/05/2026</td><td>Rút tiền 2.000.000đ</td><td>Giao dịch ngoài khung giờ thường dùng</td><td><span class="badge badge-warning">Vừa</span></td></tr>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="6" class="text-muted">Chưa phát hiện giao dịch bất thường.</td></tr>
+            }
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Ngaygiaodich.ToString("dd/MM/yyyy")</td>
+                    <td>@item.Mota - @MoneyHelper.FormatVnd(item.Sotien)</td>
+                    <td>@item.LyDo</td>
+                    <td>@item.DiemRuiRo/10</td>
+                    <td><span class="badge @(item.MucDo == "Cao" ? "badge-danger" : item.MucDo == "Vừa" ? "badge-warning" : "badge-info")">@item.MucDo</span></td>
+                    <td class="text-right"><a class="btn btn-outline-secondary btn-sm" asp-controller="GiaoDich" asp-action="Details" asp-route-id="@item.Giaodichid">Xem</a></td>
+                </tr>
+            }
             </tbody>
         </table>
     </div>

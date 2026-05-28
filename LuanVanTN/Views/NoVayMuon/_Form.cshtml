@@ -1,15 +1,18 @@
 @model NoVayMuonFormViewModel
 <div class="card"><div class="card-body">
     <form method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
         <input asp-for="Noid" type="hidden" />
         <div class="row">
-            <div class="form-group col-md-4"><label asp-for="Loaino"></label><select asp-for="Loaino" class="form-control"><option value="ToiChoVay">Tôi cho vay</option><option value="ToiVay">Tôi vay</option></select></div>
-            <div class="form-group col-md-4"><label asp-for="Tendoitac"></label><input asp-for="Tendoitac" class="form-control" /></div>
-            <div class="form-group col-md-4"><label asp-for="Sodienthoai"></label><input asp-for="Sodienthoai" class="form-control" /></div>
-            <div class="form-group col-md-4"><label asp-for="Sotiengoc"></label><input asp-for="Sotiengoc" class="form-control" /></div>
-            <div class="form-group col-md-4"><label asp-for="Ngayvay"></label><input asp-for="Ngayvay" type="date" class="form-control" /></div>
-            <div class="form-group col-md-4"><label asp-for="Ngaydaohan"></label><input asp-for="Ngaydaohan" type="date" class="form-control" /></div>
-            <div class="form-group col-md-12"><label asp-for="Mota"></label><input asp-for="Mota" class="form-control" /></div>
+            <div class="form-group col-md-4"><label>Loại</label><select asp-for="Loaino" class="form-control"><option value="@AppConstants.NoVayMuon.ToiChoVay">Tôi cho vay</option><option value="@AppConstants.NoVayMuon.ToiVay">Tôi vay</option></select></div>
+            <div class="form-group col-md-4"><label>Đối tác</label><input asp-for="Tendoitac" class="form-control" /><span asp-validation-for="Tendoitac" class="text-danger"></span></div>
+            <div class="form-group col-md-4"><label>Số điện thoại</label><input asp-for="Sodienthoai" class="form-control" /></div>
+            <div class="form-group col-md-4"><label>Số tiền gốc</label><input asp-for="Sotiengoc" class="form-control" /><span asp-validation-for="Sotiengoc" class="text-danger"></span></div>
+            <div class="form-group col-md-4"><label>Lãi suất (%/tháng)</label><input asp-for="Laisuat" class="form-control" /></div>
+            <div class="form-group col-md-4"><label>Trạng thái</label><select asp-for="Trangthai" class="form-control"><option value="@AppConstants.NoVayMuon.ChuaTra">Chưa trả</option><option value="@AppConstants.NoVayMuon.DangTra">Đang trả</option><option value="@AppConstants.NoVayMuon.DaTra">Đã trả</option><option value="@AppConstants.NoVayMuon.QuaHan">Quá hạn</option></select></div>
+            <div class="form-group col-md-4"><label>Ngày vay</label><input asp-for="Ngayvay" type="date" class="form-control" /></div>
+            <div class="form-group col-md-4"><label>Ngày đáo hạn</label><input asp-for="Ngaydaohan" type="date" class="form-control" /></div>
+            <div class="form-group col-md-12"><label>Mô tả</label><input asp-for="Mota" class="form-control" /></div>
         </div>
         <button class="btn btn-primary" type="submit">Lưu</button>
         <a class="btn btn-dark" asp-action="Index">Hủy</a>

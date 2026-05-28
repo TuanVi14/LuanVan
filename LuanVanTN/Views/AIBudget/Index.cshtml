@@ -1,12 +1,56 @@
+@model AIBudgetIndexViewModel
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Lập ngân sách AI";
 }
 
 <div class="page-header"><h3 class="page-title">Lập ngân sách AI</h3></div>
-<div class="card"><div class="card-body">
-    <h4 class="card-title-vn">Gợi ý phân bổ tháng tới</h4>
-    <div class="mb-3"><div class="d-flex justify-content-between"><span>Chi thiết yếu</span><span>50%</span></div><div class="progress"><div class="progress-bar bg-primary" style="width:50%"></div></div></div>
-    <div class="mb-3"><div class="d-flex justify-content-between"><span>Tiết kiệm</span><span>25%</span></div><div class="progress"><div class="progress-bar bg-success" style="width:25%"></div></div></div>
-    <div><div class="d-flex justify-content-between"><span>Linh hoạt</span><span>25%</span></div><div class="progress"><div class="progress-bar bg-info" style="width:25%"></div></div></div>
-</div></div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+<div class="card">
+    <div class="card-body">
+        <h4 class="card-title-vn">Gợi ý ngân sách tháng @Model.Thang/@Model.Nam</h4>
+        <p class="text-muted">@Model.TomTat</p>
+        @if (!Model.DuDuLieu)
+        {
+            <div class="alert alert-warning">Chưa đủ dữ liệu chi tiêu để sinh đề xuất. Hãy nhập thêm giao dịch trong ít nhất 2 tháng.</div>
+        }
+        else
+        {
+            <form method="post" asp-action="Apply">
+                @Html.AntiForgeryToken()
+                <input asp-for="Thang" type="hidden" />
+                <input asp-for="Nam" type="hidden" />
+                <div class="table-responsive">
+                    <table class="table table-dark-clean">
+                        <thead><tr><th>Áp dụng</th><th>Danh mục</th><th class="text-right">Trung bình</th><th class="text-right">Giới hạn đề xuất</th><th>Lý do</th></tr></thead>
+                        <tbody>
+                        @for (var i = 0; i < Model.Suggestions.Count; i++)
+                        {
+                            <tr>
+                                <td>
+                                    <input asp-for="Suggestions[i].ApDung" />
+                                    <input asp-for="Suggestions[i].Danhmucid" type="hidden" />
+                                    <input asp-for="Suggestions[i].Tendanhmuc" type="hidden" />
+                                    <input asp-for="Suggestions[i].ChiTieuTrungBinh" type="hidden" />
+                                    <input asp-for="Suggestions[i].LyDo" type="hidden" />
+                                </td>
+                                <td>@Model.Suggestions[i].Tendanhmuc</td>
+                                <td class="text-right">@MoneyHelper.FormatVnd(Model.Suggestions[i].ChiTieuTrungBinh)</td>
+                                <td><input asp-for="Suggestions[i].DeXuatGioiHan" class="form-control text-right" /></td>
+                                <td>@Model.Suggestions[i].LyDo</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-muted mt-3">@Model.QuyTacApDung</p>
+                <button class="btn btn-primary" type="submit">Áp dụng ngân sách đã chọn</button>
+            </form>
+        }
+    </div>
+</div>

@@ -1,0 +1,26 @@
+@model Danhmuc
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Chi tiết danh mục";
+}
+
+<div class="page-header">
+    <h3 class="page-title">Chi tiết danh mục</h3>
+    <div>
+        @if (Model.Nguoidungid != null)
+        {
+            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Danhmucid">Sửa</a>
+        }
+        <a class="btn btn-dark" asp-action="Index">Quay lại</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h4 class="card-title-vn">@Model.Tendanhmuc</h4>
+        <p>Loại: @Model.Loaidanhmuc</p>
+        <p>Danh mục cha: @(Model.Danhmuccha?.Tendanhmuc ?? "-")</p>
+        <p>Nguồn: @(Model.Nguoidungid == null ? "Hệ thống" : "Cá nhân")</p>
+        <p>Trạng thái: @(Model.Trangthai ? "Đang dùng" : "Đã khóa")</p>
+    </div>
+</div>

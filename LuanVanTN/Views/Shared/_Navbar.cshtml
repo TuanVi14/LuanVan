@@ -1,3 +1,21 @@
+@using System.Security.Claims
+@inject QuanLyTaiChinhCaNhan.Services.ThongBaoService ThongBaoService
+@{
+    var unreadCount = 0;
+    var claimValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    if (int.TryParse(claimValue, out var currentUserId))
+    {
+        unreadCount = await ThongBaoService.CountUnreadAsync(currentUserId);
+    }
+    var displayName = User.Identity?.IsAuthenticated == true
+        ? (User.FindFirstValue("HoTen") ?? User.Identity?.Name ?? User.FindFirstValue(ClaimTypes.Name) ?? "Tai khoan")
+        : "Tai khoan";
+    var avatar = User.FindFirstValue("AnhDaiDien");
+    var avatarUrl = string.IsNullOrWhiteSpace(avatar)
+        ? Url.Content("~/corona/images/faces/face15.jpg")
+        : Url.Content(avatar.StartsWith("~/") || avatar.StartsWith("/") ? avatar : $"~/{avatar}");
+}
+
 <nav class="navbar p-0 fixed-top d-flex flex-row">
     <div class="navbar-brand-wrapper d-flex d-lg-none align-items-center justify-content-center">
         <a class="navbar-brand brand-logo-mini text-white text-decoration-none" asp-controller="Dashboard" asp-action="Index">
@@ -19,18 +37,21 @@
             <li class="nav-item dropdown border-left">
                 <a class="nav-link count-indicator dropdown-toggle" id="notificationDropdown" href="#" data-toggle="dropdown">
                     <i class="mdi mdi-bell"></i>
-                    <span class="count bg-danger"></span>
+                    @if (unreadCount > 0)
+                    {
+                        <span class="count bg-danger"></span>
+                    }
                 </a>
                 <div class="dropdown-menu dropdown-menu-right navbar-dropdown preview-list" aria-labelledby="notificationDropdown">
                     <h6 class="p-3 mb-0">Thông báo</h6>
                     <div class="dropdown-divider"></div>
                     <a class="dropdown-item preview-item" asp-controller="ThongBao" asp-action="Index">
                         <div class="preview-thumbnail">
-                            <div class="preview-icon bg-dark rounded-circle"><i class="mdi mdi-calendar text-success"></i></div>
+                            <div class="preview-icon bg-dark rounded-circle"><i class="mdi mdi-bell-outline text-success"></i></div>
                         </div>
                         <div class="preview-item-content">
                             <p class="preview-subject mb-1">Xem tất cả thông báo</p>
-                            <p class="text-muted ellipsis mb-0">Nhắc lịch, ngân sách và cảnh báo</p>
+                            <p class="text-muted ellipsis mb-0">@unreadCount thông báo chưa đọc</p>
                         </div>
                     </a>
                 </div>
@@ -38,8 +59,8 @@
             <li class="nav-item dropdown">
                 <a class="nav-link" id="profileDropdown" href="#" data-toggle="dropdown">
                     <div class="navbar-profile">
-                        <img class="img-xs rounded-circle" src="~/corona/images/faces/face15.jpg" alt="Người dùng" asp-append-version="true" />
-                        <p class="mb-0 d-none d-sm-block navbar-profile-name">Người dùng</p>
+                        <img class="img-xs rounded-circle" src="@avatarUrl" alt="@displayName" />
+                        <p class="mb-0 d-none d-sm-block navbar-profile-name">@displayName</p>
                         <i class="mdi mdi-menu-down d-none d-sm-block"></i>
                     </div>
                 </a>
@@ -50,6 +71,16 @@
                         </div>
                         <div class="preview-item-content"><p class="preview-subject mb-1">Cấu hình cá nhân</p></div>
                     </a>
+                    <div class="dropdown-divider"></div>
+                    <form method="post" asp-controller="Auth" asp-action="Logout" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dropdown-item preview-item border-0 bg-transparent">
+                            <div class="preview-thumbnail">
+                                <div class="preview-icon bg-dark rounded-circle"><i class="mdi mdi-logout text-danger"></i></div>
+                            </div>
+                            <div class="preview-item-content"><p class="preview-subject mb-1">Đăng xuất</p></div>
+                        </button>
+                    </form>
                 </div>
             </li>
         </ul>

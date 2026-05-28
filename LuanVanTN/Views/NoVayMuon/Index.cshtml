@@ -1,19 +1,43 @@
+@model IEnumerable<NoVaymuon>
 @{
     Layout = "_Layout";
-    ViewData["Title"] = "Nợ / Vay mượn";
+    ViewData["Title"] = "Nợ / vay mượn";
 }
 
-<div class="page-header"><h3 class="page-title">Nợ / Vay mượn</h3></div>
-<div class="card"><div class="card-body">
-    <div class="table-responsive">
-        <table class="table table-dark-clean">
-            <thead><tr><th>Khoản vay/nợ</th><th>Người liên quan</th><th>Hạn trả</th><th>Số tiền</th><th>Trạng thái</th></tr></thead>
-            <tbody>
-                <tr><td>Cho bạn vay</td><td>Minh</td><td>15/06/2026</td><td>2.000.000đ</td><td><span class="badge badge-danger">Chưa trả</span></td></tr>
-                <tr><td>Trả góp điện thoại</td><td>Cửa hàng</td><td>30/06/2026</td><td>5.500.000đ</td><td><span class="badge badge-warning">Đang trả</span></td></tr>
-                <tr><td>Mượn tạm</td><td>Gia đình</td><td>10/05/2026</td><td>1.000.000đ</td><td><span class="badge badge-success">Đã trả</span></td></tr>
-                <tr><td>Khoản vay cũ</td><td>An</td><td>01/05/2026</td><td>800.000đ</td><td><span class="badge badge-outline-danger">Quá hạn</span></td></tr>
-            </tbody>
-        </table>
+<div class="page-header">
+    <h3 class="page-title">Nợ / vay mượn</h3>
+    <a class="btn btn-primary" asp-action="Create"><i class="mdi mdi-plus"></i> Thêm khoản nợ/vay</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-dark-clean">
+                <thead><tr><th>Loại</th><th>Đối tác</th><th>Hạn trả</th><th class="text-right">Gốc</th><th class="text-right">Còn lại</th><th>Trạng thái</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    var conLai = Math.Max(0, item.Sotiengoc - item.Sotiendatra);
+                    var quaHan = item.Ngaydaohan.HasValue && item.Ngaydaohan.Value < DateOnly.FromDateTime(DateTime.Today) && item.Trangthai != AppConstants.NoVayMuon.DaTra;
+                    <tr>
+                        <td>@(item.Loaino == AppConstants.NoVayMuon.ToiVay ? "Tôi vay" : "Tôi cho vay")</td>
+                        <td>@item.Tendoitac</td>
+                        <td>@(item.Ngaydaohan?.ToString("dd/MM/yyyy") ?? "-")</td>
+                        <td class="text-right">@MoneyHelper.FormatVnd(item.Sotiengoc)</td>
+                        <td class="text-right">@MoneyHelper.FormatVnd(conLai)</td>
+                        <td><span class="badge @(quaHan ? "badge-danger" : item.Trangthai == AppConstants.NoVayMuon.DaTra ? "badge-success" : "badge-warning")">@(quaHan ? "Quá hạn" : item.Trangthai)</span></td>
+                        <td>
+                            <a class="btn btn-outline-secondary btn-sm" asp-action="Details" asp-route-id="@item.Noid">Chi tiết</a>
+                            <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@item.Noid">Sửa</a>
+                            <form class="d-inline" method="post" asp-action="Delete" asp-route-id="@item.Noid">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-outline-danger btn-sm" type="submit">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
     </div>
-</div></div>
+</div>

@@ -13,15 +13,15 @@ public class DashboardController : AppControllerBase
         _baoCaoService = baoCaoService;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int? thang, int? nam)
     {
         try
         {
-            return View(await _baoCaoService.GetDashboardAsync(GetCurrentUserId()));
+            return View(await _baoCaoService.GetDashboardAsync(GetCurrentUserId(), thang, nam));
         }
         catch (Exception)
         {
-            TempData["Warning"] = "Chưa kết nối được database. Vui lòng cấu hình ConnectionStrings:QLTaiChinh bằng user-secrets hoặc biến môi trường.";
+            TempData["Warning"] = "Chua ket noi duoc database. Vui long cau hinh ConnectionStrings:QLTaiChinh bang user-secrets hoac bien moi truong.";
             return View(new DashboardViewModel());
         }
     }

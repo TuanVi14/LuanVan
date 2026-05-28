@@ -1,17 +1,73 @@
+@model CauHinhNguoiDungViewModel
 @{
     Layout = "_Layout";
-    ViewData["Title"] = "Cấu hình cá nhân";
+    ViewData["Title"] = "Cau hinh ca nhan";
 }
 
-<div class="page-header"><h3 class="page-title">Cấu hình cá nhân</h3></div>
-<div class="card"><div class="card-body">
-    <form>
-        <div class="row">
-            <div class="form-group col-md-6"><label>Tên hiển thị</label><input class="form-control" value="Người dùng" /></div>
-            <div class="form-group col-md-6"><label>Email</label><input type="email" class="form-control" value="user@example.com" /></div>
-            <div class="form-group col-md-6"><label>Tiền tệ</label><select class="form-control"><option>VND</option><option>USD</option></select></div>
-            <div class="form-group col-md-6"><label>Ngưỡng cảnh báo ngân sách</label><input type="number" class="form-control" value="85" /></div>
-        </div>
-        <button type="submit" class="btn btn-primary">Lưu cấu hình</button>
-    </form>
-</div></div>
+<div class="page-header"><h3 class="page-title">Cau hinh ca nhan</h3></div>
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input asp-for="Cauhinhid" type="hidden" />
+            <div class="row">
+                <div class="form-group col-md-6">
+                    <div class="form-check">
+                        <label class="form-check-label">
+                            <input asp-for="BatThongBao" class="form-check-input" />
+                            Bat thong bao
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group col-md-6">
+                    <div class="form-check">
+                        <label class="form-check-label">
+                            <input asp-for="BatThongBaoAI" class="form-check-input" />
+                            Bat thong bao AI
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group col-md-6">
+                    <div class="form-check">
+                        <label class="form-check-label">
+                            <input asp-for="TuDongPhanLoai" class="form-check-input" />
+                            Tu dong phan loai giao dich
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group col-md-6">
+                    <div class="form-check">
+                        <label class="form-check-label">
+                            <input asp-for="HienThiSoDuAm" class="form-check-input" />
+                            Hien thi so du am
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group col-md-6">
+                    <label>Ngay bat dau tuan</label>
+                    <select asp-for="NgayBatDauTuan" class="form-control">
+                        <option value="2">Thu hai</option>
+                        <option value="3">Thu ba</option>
+                        <option value="4">Thu tu</option>
+                        <option value="5">Thu nam</option>
+                        <option value="6">Thu sau</option>
+                        <option value="7">Thu bay</option>
+                        <option value="1">Chu nhat</option>
+                    </select>
+                    <span asp-validation-for="NgayBatDauTuan" class="text-danger"></span>
+                </div>
+                <div class="form-group col-md-6">
+                    <label>Ngay bat dau thang</label>
+                    <input asp-for="NgayBatDauThang" type="number" min="1" max="31" class="form-control" />
+                    <span asp-validation-for="NgayBatDauThang" class="text-danger"></span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Luu cau hinh</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,21 +1,83 @@
+@model BaoCaoResultViewModel
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Báo cáo thống kê";
+    var filter = Model.Filter;
 }
 
-<div class="page-header"><h3 class="page-title">Báo cáo thống kê</h3></div>
-<div class="row">
-    <div class="col-lg-4 grid-margin stretch-card"><div class="card"><div class="card-body"><p class="text-muted">Tỷ lệ tiết kiệm</p><h3>34,6%</h3></div></div></div>
-    <div class="col-lg-4 grid-margin stretch-card"><div class="card"><div class="card-body"><p class="text-muted">Danh mục chi lớn nhất</p><h3>Ăn uống</h3></div></div></div>
-    <div class="col-lg-4 grid-margin stretch-card"><div class="card"><div class="card-body"><p class="text-muted">Tài sản ròng</p><h3>112.700.000đ</h3></div></div></div>
+<div class="page-header">
+    <h3 class="page-title">Báo cáo thống kê</h3>
+    <div>
+        <a class="btn btn-outline-success" asp-action="ExportExcel"
+           asp-route-TuNgay="@filter.TuNgay" asp-route-DenNgay="@filter.DenNgay" asp-route-LoaiGiaoDich="@filter.LoaiGiaoDich"
+           asp-route-TaiKhoanId="@filter.TaiKhoanId" asp-route-DanhMucId="@filter.DanhMucId"><i class="mdi mdi-file-excel"></i> Xuất Excel</a>
+        <a class="btn btn-outline-danger" asp-action="ExportPdf"
+           asp-route-TuNgay="@filter.TuNgay" asp-route-DenNgay="@filter.DenNgay" asp-route-LoaiGiaoDich="@filter.LoaiGiaoDich"
+           asp-route-TaiKhoanId="@filter.TaiKhoanId" asp-route-DanhMucId="@filter.DanhMucId"><i class="mdi mdi-file-pdf"></i> Xuất PDF</a>
+    </div>
 </div>
-<div class="card"><div class="card-body"><h4 class="card-title-vn">Cơ cấu chi tiêu</h4><canvas id="reportChart" height="95"></canvas></div></div>
 
-@section Scripts {
-    <script>
-        const reportChart = document.getElementById('reportChart');
-        if (reportChart) {
-            new Chart(reportChart, { type: 'doughnut', data: { labels: ['Ăn uống', 'Hóa đơn', 'Mua sắm', 'Giải trí'], datasets: [{ data: [35, 25, 24, 16], backgroundColor: ['#fc424a', '#0090e7', '#ffab00', '#00d25b'] }] }, options: { legend: { labels: { fontColor: '#c7c7c7' } } } });
-        }
-    </script>
-}
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row">
+            <div class="form-group col-md-2"><label>Từ ngày</label><input name="TuNgay" value="@filter.TuNgay.ToString("yyyy-MM-dd")" type="date" class="form-control" /></div>
+            <div class="form-group col-md-2"><label>Đến ngày</label><input name="DenNgay" value="@filter.DenNgay.ToString("yyyy-MM-dd")" type="date" class="form-control" /></div>
+            <div class="form-group col-md-2">
+                <label>Loại giao dịch</label>
+                <select name="LoaiGiaoDich" class="form-control">
+                    <option value="">Tất cả</option>
+                    <option value="@AppConstants.GiaoDich.Thu" selected="@(filter.LoaiGiaoDich == AppConstants.GiaoDich.Thu ? "selected" : null)">Thu</option>
+                    <option value="@AppConstants.GiaoDich.Chi" selected="@(filter.LoaiGiaoDich == AppConstants.GiaoDich.Chi ? "selected" : null)">Chi</option>
+                    <option value="@AppConstants.GiaoDich.ChuyenKhoan" selected="@(filter.LoaiGiaoDich == AppConstants.GiaoDich.ChuyenKhoan ? "selected" : null)">Chuyển khoản</option>
+                </select>
+            </div>
+            <div class="form-group col-md-2"><label>Tài khoản</label><select name="TaiKhoanId" asp-items="filter.TaiKhoanOptions" class="form-control"><option value="">Tất cả</option></select></div>
+            <div class="form-group col-md-2"><label>Danh mục</label><select name="DanhMucId" asp-items="filter.DanhMucOptions" class="form-control"><option value="">Tất cả</option></select></div>
+            <div class="form-group col-md-2"><label>Số dòng</label><input name="PageSize" value="@filter.PageSize" type="number" min="5" max="100" class="form-control" /></div>
+            <div class="col-12"><button class="btn btn-outline-primary" type="submit">Lọc báo cáo</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4 grid-margin stretch-card"><div class="card"><div class="card-body"><p class="text-muted">Tổng thu</p><h3>@MoneyHelper.FormatVnd(Model.TongThu)</h3></div></div></div>
+    <div class="col-lg-4 grid-margin stretch-card"><div class="card"><div class="card-body"><p class="text-muted">Tổng chi</p><h3>@MoneyHelper.FormatVnd(Model.TongChi)</h3></div></div></div>
+    <div class="col-lg-4 grid-margin stretch-card"><div class="card"><div class="card-body"><p class="text-muted">Chênh lệch</p><h3>@MoneyHelper.FormatVnd(Model.ChenhLech)</h3></div></div></div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-dark-clean">
+                <thead><tr><th>Ngày</th><th>Loại</th><th>Tài khoản</th><th>Danh mục</th><th>Nội dung</th><th class="text-right">Số tiền</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var item in Model.Items.Items)
+                {
+                    <tr>
+                        <td>@item.Ngaygiaodich.ToString("dd/MM/yyyy")</td>
+                        <td><span class="badge @(item.Loaigiaodich == AppConstants.GiaoDich.Thu ? "badge-success" : item.Loaigiaodich == AppConstants.GiaoDich.Chi ? "badge-danger" : "badge-info")">@item.Loaigiaodich</span></td>
+                        <td>@item.Tentaikhoan</td>
+                        <td>@item.Tendanhmuc</td>
+                        <td>@(string.IsNullOrWhiteSpace(item.Mota) ? "-" : item.Mota)</td>
+                        <td class="text-right">@MoneyHelper.FormatVnd(item.Sotien)</td>
+                        <td class="text-right"><a class="btn btn-outline-secondary btn-sm" asp-controller="GiaoDich" asp-action="Details" asp-route-id="@item.Giaodichid">Xem</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <span>Trang @Model.Items.Page / @Model.Items.TotalPages - @Model.Items.TotalItems giao dịch</span>
+            <div>
+                <a class="btn btn-outline-secondary btn-sm @(Model.Items.HasPreviousPage ? "" : "disabled")"
+                   asp-action="Index" asp-route-Page="@(Model.Items.Page - 1)" asp-route-PageSize="@filter.PageSize"
+                   asp-route-TuNgay="@filter.TuNgay" asp-route-DenNgay="@filter.DenNgay" asp-route-LoaiGiaoDich="@filter.LoaiGiaoDich"
+                   asp-route-TaiKhoanId="@filter.TaiKhoanId" asp-route-DanhMucId="@filter.DanhMucId">Trước</a>
+                <a class="btn btn-outline-secondary btn-sm @(Model.Items.HasNextPage ? "" : "disabled")"
+                   asp-action="Index" asp-route-Page="@(Model.Items.Page + 1)" asp-route-PageSize="@filter.PageSize"
+                   asp-route-TuNgay="@filter.TuNgay" asp-route-DenNgay="@filter.DenNgay" asp-route-LoaiGiaoDich="@filter.LoaiGiaoDich"
+                   asp-route-TaiKhoanId="@filter.TaiKhoanId" asp-route-DanhMucId="@filter.DanhMucId">Sau</a>
+            </div>
+        </div>
+    </div>
+</div>

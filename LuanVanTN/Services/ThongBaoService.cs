@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using QuanLyTaiChinhCaNhan;
 using QuanLyTaiChinhCaNhan.Data;
 using QuanLyTaiChinhCaNhan.Models.Entities;
 
@@ -49,8 +50,36 @@ public class ThongBaoService
         return true;
     }
 
-    public async Task CreateAsync(int userId, string title, string content, string type = "HeThong", string? targetType = null, int? targetId = null)
+    public async Task MarkAllAsReadAsync(int userId)
     {
+        await _dbContext.Thongbaos
+            .Where(x => x.Nguoidungid == userId && !x.Dadoc)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.Dadoc, true));
+    }
+
+    public async Task CreateAsync(int userId, string title, string content, string type = AppConstants.ThongBao.ThongTin, string? targetType = null, int? targetId = null, string? action = null)
+    {
+        if (!AppConstants.ThongBao.All.Contains(type))
+        {
+            throw new ArgumentOutOfRangeException(nameof(type), type, "LoaiThongBao khong khop CHECK constraint.");
+        }
+
+        var config = await _dbContext.Cauhinhnguoidungs.FirstOrDefaultAsync(x => x.Nguoidungid == userId);
+        if (config?.Batthongbao == false ||
+            (type == AppConstants.ThongBao.CanhBaoAI && config?.Batthongbaoai == false))
+        {
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(action))
+        {
+            var exists = await _dbContext.Thongbaos.AnyAsync(x => x.Nguoidungid == userId && x.Hanhdong == action);
+            if (exists)
+            {
+                return;
+            }
+        }
+
         _dbContext.Thongbaos.Add(new Thongbao
         {
             Nguoidungid = userId,
@@ -59,6 +88,7 @@ public class ThongBaoService
             Noidung = content,
             Loaidoituong = targetType,
             Doituongid = targetId,
+            Hanhdong = action,
             Dadoc = false,
             Ngaytao = DateTime.Now
         });

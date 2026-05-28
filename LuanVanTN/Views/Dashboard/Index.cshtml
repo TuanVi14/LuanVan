@@ -2,13 +2,29 @@
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Dashboard";
-    var labels = Model.ChartLabels.Any() ? Model.ChartLabels : new[] { "T1", "T2", "T3", "T4", "T5", "T6" };
-    var thu = Model.ThuTheoNgay.Any() ? Model.ThuTheoNgay : new decimal[] { 0, 0, 0, 0, 0, 0 };
-    var chi = Model.ChiTheoNgay.Any() ? Model.ChiTheoNgay : new decimal[] { 0, 0, 0, 0, 0, 0 };
+    var labels = Model.ChartLabels;
+    var thu = Model.ThuTheoNgay;
+    var chi = Model.ChiTheoNgay;
+    var categoryLabels = Model.ThuChiTheoDanhMuc.Select(x => x.Label).ToList();
+    var categoryValues = Model.ThuChiTheoDanhMuc.Select(x => x.Value).ToList();
+    var expenseLabels = Model.CoCauChiTieu.Select(x => x.Label).ToList();
+    var expenseValues = Model.CoCauChiTieu.Select(x => x.Value).ToList();
+    var accountLabels = Model.SoDuTheoTaiKhoan.Select(x => x.Label).ToList();
+    var accountValues = Model.SoDuTheoTaiKhoan.Select(x => x.Value).ToList();
 }
 
 <div class="page-header">
     <h3 class="page-title">Dashboard</h3>
+    <form method="get" class="d-flex align-items-center">
+        <select name="thang" class="form-control mr-2" style="width: 120px">
+            @for (var month = 1; month <= 12; month++)
+            {
+                <option value="@month" selected="@(Model.Thang == month ? "selected" : null)">Tháng @month</option>
+            }
+        </select>
+        <input name="nam" value="@Model.Nam" type="number" class="form-control mr-2" style="width: 110px" />
+        <button class="btn btn-outline-primary" type="submit">Lọc</button>
+    </form>
 </div>
 
 @if (TempData["Warning"] is string warning)
@@ -17,51 +33,84 @@
 }
 
 <div class="row">
-    <div class="col-xl-3 col-sm-6 grid-margin stretch-card"><div class="card"><div class="card-body"><div class="d-flex align-items-center justify-content-between"><div><p class="text-muted mb-1">Tổng thu</p><h3 class="mb-0">@Model.TongThu.ToString("N0")đ</h3></div><span class="metric-icon bg-success"><i class="mdi mdi-arrow-down-bold text-white"></i></span></div></div></div></div>
-    <div class="col-xl-3 col-sm-6 grid-margin stretch-card"><div class="card"><div class="card-body"><div class="d-flex align-items-center justify-content-between"><div><p class="text-muted mb-1">Tổng chi</p><h3 class="mb-0">@Model.TongChi.ToString("N0")đ</h3></div><span class="metric-icon bg-danger"><i class="mdi mdi-arrow-up-bold text-white"></i></span></div></div></div></div>
-    <div class="col-xl-3 col-sm-6 grid-margin stretch-card"><div class="card"><div class="card-body"><div class="d-flex align-items-center justify-content-between"><div><p class="text-muted mb-1">Thặng dư</p><h3 class="mb-0">@Model.ThangDu.ToString("N0")đ</h3></div><span class="metric-icon bg-primary"><i class="mdi mdi-trending-up text-white"></i></span></div></div></div></div>
-    <div class="col-xl-3 col-sm-6 grid-margin stretch-card"><div class="card"><div class="card-body"><div class="d-flex align-items-center justify-content-between"><div><p class="text-muted mb-1">Tổng số dư</p><h3 class="mb-0">@Model.TongSoDu.ToString("N0")đ</h3></div><span class="metric-icon bg-warning"><i class="mdi mdi-wallet text-white"></i></span></div></div></div></div>
+    <div class="col-xl-2 col-md-4 col-sm-6 grid-margin stretch-card"><div class="card"><div class="card-body"><p class="text-muted mb-1">Tổng thu</p><h4>@MoneyHelper.FormatVnd(Model.TongThu)</h4></div></div></div>
+    <div class="col-xl-2 col-md-4 col-sm-6 grid-margin stretch-card"><div class="card"><div class="card-body"><p class="text-muted mb-1">Tổng chi</p><h4>@MoneyHelper.FormatVnd(Model.TongChi)</h4></div></div></div>
+    <div class="col-xl-2 col-md-4 col-sm-6 grid-margin stretch-card"><div class="card"><div class="card-body"><p class="text-muted mb-1">Thặng dư</p><h4>@MoneyHelper.FormatVnd(Model.ThangDu)</h4></div></div></div>
+    <div class="col-xl-2 col-md-4 col-sm-6 grid-margin stretch-card"><div class="card"><div class="card-body"><p class="text-muted mb-1">Tổng số dư</p><h4>@MoneyHelper.FormatVnd(Model.TongSoDu)</h4></div></div></div>
+    <div class="col-xl-2 col-md-4 col-sm-6 grid-margin stretch-card"><div class="card"><div class="card-body"><p class="text-muted mb-1">Tổng tài sản</p><h4>@MoneyHelper.FormatVnd(Model.TongTaiSan)</h4></div></div></div>
+    <div class="col-xl-2 col-md-4 col-sm-6 grid-margin stretch-card"><div class="card"><div class="card-body"><p class="text-muted mb-1">Tổng nợ</p><h4>@MoneyHelper.FormatVnd(Model.TongNo)</h4></div></div></div>
 </div>
 
 <div class="row">
-    <div class="col-lg-8 grid-margin stretch-card">
-        <div class="card"><div class="card-body"><h4 class="card-title-vn">Biểu đồ thu / chi</h4><canvas id="incomeExpenseChart" height="115"></canvas></div></div>
-    </div>
-    <div class="col-lg-4 grid-margin stretch-card">
+    <div class="col-lg-6 grid-margin stretch-card"><div class="card"><div class="card-body"><h4 class="card-title-vn">Thu/chi theo danh mục</h4><canvas id="categoryChart" height="140"></canvas></div></div></div>
+    <div class="col-lg-6 grid-margin stretch-card"><div class="card"><div class="card-body"><h4 class="card-title-vn">Cơ cấu chi tiêu</h4><canvas id="expenseChart" height="140"></canvas></div></div></div>
+    <div class="col-lg-8 grid-margin stretch-card"><div class="card"><div class="card-body"><h4 class="card-title-vn">Dòng tiền theo ngày</h4><canvas id="cashflowChart" height="110"></canvas></div></div></div>
+    <div class="col-lg-4 grid-margin stretch-card"><div class="card"><div class="card-body"><h4 class="card-title-vn">Số dư theo tài khoản</h4><canvas id="accountChart" height="220"></canvas></div></div></div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12 grid-margin stretch-card">
         <div class="card"><div class="card-body">
             <h4 class="card-title-vn">Thông báo mới</h4>
-            <div class="preview-list">
-                @if (!Model.ThongBaoMoi.Any())
-                {
-                    <p class="text-muted mb-0">Chưa có thông báo mới.</p>
-                }
-                @foreach (var item in Model.ThongBaoMoi)
-                {
-                    <div class="preview-item border-bottom">
-                        <div class="preview-thumbnail"><div class="preview-icon bg-primary"><i class="mdi mdi-bell"></i></div></div>
-                        <div class="preview-item-content"><p class="preview-subject mb-1">@item.Tieude</p><p class="text-muted mb-0">@item.Noidung</p></div>
-                    </div>
-                }
-            </div>
+            @if (!Model.ThongBaoMoi.Any())
+            {
+                <p class="text-muted mb-0">Chưa có thông báo mới.</p>
+            }
+            @foreach (var item in Model.ThongBaoMoi)
+            {
+                <div class="preview-item border-bottom">
+                    <div class="preview-thumbnail"><div class="preview-icon bg-primary"><i class="mdi mdi-bell"></i></div></div>
+                    <div class="preview-item-content"><p class="preview-subject mb-1">@item.Tieude</p><p class="text-muted mb-0">@item.Noidung</p></div>
+                </div>
+            }
         </div></div>
     </div>
 </div>
 
 @section Scripts {
     <script>
-        const dashboardChart = document.getElementById('incomeExpenseChart');
-        if (dashboardChart) {
-            new Chart(dashboardChart, {
-                type: 'line',
-                data: {
-                    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(labels)),
-                    datasets: [
-                        { label: 'Thu', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(thu)), borderColor: '#00d25b', backgroundColor: 'rgba(0, 210, 91, .12)', borderWidth: 2, fill: true },
-                        { label: 'Chi', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(chi)), borderColor: '#fc424a', backgroundColor: 'rgba(252, 66, 74, .12)', borderWidth: 2, fill: true }
-                    ]
-                },
-                options: { legend: { labels: { fontColor: '#c7c7c7' } }, scales: { yAxes: [{ ticks: { fontColor: '#c7c7c7' }, gridLines: { color: '#2c2e33' } }], xAxes: [{ ticks: { fontColor: '#c7c7c7' }, gridLines: { color: '#2c2e33' } }] } }
-            });
+        const chartColors = ['#00d25b', '#fc424a', '#0090e7', '#ffab00', '#8f5fe8', '#00c8bf', '#ff6f59', '#6c7293', '#3ddc97', '#e7a117'];
+        const commonOptions = {
+            legend: { labels: { fontColor: '#c7c7c7' } },
+            scales: {
+                yAxes: [{ ticks: { fontColor: '#c7c7c7', beginAtZero: true }, gridLines: { color: '#2c2e33' } }],
+                xAxes: [{ ticks: { fontColor: '#c7c7c7' }, gridLines: { color: '#2c2e33' } }]
+            }
+        };
+
+        function renderChart(id, config) {
+            const element = document.getElementById(id);
+            if (element) new Chart(element, config);
         }
+
+        renderChart('categoryChart', {
+            type: 'bar',
+            data: { labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(categoryLabels)), datasets: [{ label: 'Số tiền', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(categoryValues)), backgroundColor: chartColors }] },
+            options: commonOptions
+        });
+
+        renderChart('expenseChart', {
+            type: 'doughnut',
+            data: { labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(expenseLabels)), datasets: [{ data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(expenseValues)), backgroundColor: chartColors }] },
+            options: { legend: { labels: { fontColor: '#c7c7c7' } } }
+        });
+
+        renderChart('cashflowChart', {
+            type: 'line',
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(labels)),
+                datasets: [
+                    { label: 'Thu', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(thu)), borderColor: '#00d25b', backgroundColor: 'rgba(0, 210, 91, .12)', borderWidth: 2, fill: true },
+                    { label: 'Chi', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(chi)), borderColor: '#fc424a', backgroundColor: 'rgba(252, 66, 74, .12)', borderWidth: 2, fill: true }
+                ]
+            },
+            options: commonOptions
+        });
+
+        renderChart('accountChart', {
+            type: 'horizontalBar',
+            data: { labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(accountLabels)), datasets: [{ label: 'Số dư', data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(accountValues)), backgroundColor: chartColors }] },
+            options: commonOptions
+        });
     </script>
 }

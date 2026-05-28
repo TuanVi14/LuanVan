@@ -1,8 +1,10 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace QuanLyTaiChinhCaNhan.Controllers;
 
+[Authorize]
 public abstract class AppControllerBase : Controller
 {
     protected int GetCurrentUserId()
@@ -13,7 +15,6 @@ public abstract class AppControllerBase : Controller
             return userId;
         }
 
-        // TODO: remove this fallback after enforcing authentication on every module.
-        return 1;
+        throw new UnauthorizedAccessException("Khong tim thay thong tin nguoi dung dang nhap.");
     }
 }

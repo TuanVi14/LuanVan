@@ -1,18 +1,74 @@
+@model IEnumerable<Danhmuc>
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Danh mục";
+    var loai = Context.Request.Query["loai"].ToString();
 }
 
-<div class="page-header"><h3 class="page-title">Danh mục</h3></div>
-<div class="card"><div class="card-body">
-    <div class="table-responsive">
-        <table class="table table-dark-clean">
-            <thead><tr><th>Tên danh mục</th><th>Loại</th><th>Màu</th><th>Ghi chú</th></tr></thead>
-            <tbody>
-                <tr><td>Ăn uống</td><td><span class="badge badge-danger">Chi</span></td><td><span class="status-pill bg-danger text-white">Đỏ</span></td><td>Chi phí sinh hoạt</td></tr>
-                <tr><td>Lương</td><td><span class="badge badge-success">Thu</span></td><td><span class="status-pill bg-success text-white">Xanh</span></td><td>Thu nhập cố định</td></tr>
-                <tr><td>Đầu tư</td><td><span class="badge badge-info">Thu/Chi</span></td><td><span class="status-pill bg-info text-white">Lam</span></td><td>Dòng tiền đầu tư</td></tr>
-            </tbody>
-        </table>
+<div class="page-header">
+    <h3 class="page-title">Danh mục</h3>
+    <a class="btn btn-primary" asp-action="Create"><i class="mdi mdi-plus"></i> Thêm danh mục</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="form-inline">
+            <label class="mr-2">Loại</label>
+            <select name="loai" class="form-control mr-2">
+                <option value="">Tất cả</option>
+                @if (loai == AppConstants.GiaoDich.Thu)
+                {
+                    <option value="@AppConstants.GiaoDich.Thu" selected>Thu</option>
+                }
+                else
+                {
+                    <option value="@AppConstants.GiaoDich.Thu">Thu</option>
+                }
+                @if (loai == AppConstants.GiaoDich.Chi)
+                {
+                    <option value="@AppConstants.GiaoDich.Chi" selected>Chi</option>
+                }
+                else
+                {
+                    <option value="@AppConstants.GiaoDich.Chi">Chi</option>
+                }
+            </select>
+            <button class="btn btn-outline-primary" type="submit">Lọc</button>
+        </form>
     </div>
-</div></div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-dark-clean">
+                <thead>
+                    <tr><th>Tên danh mục</th><th>Danh mục cha</th><th>Loại</th><th>Nguồn</th><th>Trạng thái</th><th></th></tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Tendanhmuc</td>
+                        <td>@(item.Danhmuccha?.Tendanhmuc ?? "-")</td>
+                        <td><span class="badge @(item.Loaidanhmuc == AppConstants.GiaoDich.Thu ? "badge-success" : "badge-danger")">@item.Loaidanhmuc</span></td>
+                        <td>@(item.Nguoidungid == null ? "Hệ thống" : "Cá nhân")</td>
+                        <td>@(item.Trangthai ? "Đang dùng" : "Đã khóa")</td>
+                        <td>
+                            <a class="btn btn-outline-secondary btn-sm" asp-action="Details" asp-route-id="@item.Danhmucid">Chi tiết</a>
+                            @if (item.Nguoidungid != null)
+                            {
+                                <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@item.Danhmucid">Sửa</a>
+                                <form class="d-inline" method="post" asp-action="@(item.Trangthai ? "Deactivate" : "Activate")" asp-route-id="@item.Danhmucid">
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn btn-outline-warning btn-sm" type="submit">@(item.Trangthai ? "Khóa" : "Kích hoạt")</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

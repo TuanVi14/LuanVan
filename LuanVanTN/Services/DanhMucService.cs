@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using QuanLyTaiChinhCaNhan;
 using QuanLyTaiChinhCaNhan.Data;
 using QuanLyTaiChinhCaNhan.Models.Entities;
 using QuanLyTaiChinhCaNhan.Models.ViewModels;
@@ -29,11 +30,14 @@ public class DanhMucService
     public Task<Danhmuc?> GetAsync(int id, int userId)
     {
         return _dbContext.Danhmucs
+            .Include(x => x.Danhmuccha)
             .FirstOrDefaultAsync(x => x.Danhmucid == id && (x.Nguoidungid == userId || x.Nguoidungid == null));
     }
 
     public async Task<Danhmuc> CreateAsync(int userId, DanhMucFormViewModel model)
     {
+        ValidateType(model.Loaidanhmuc);
+
         var category = new Danhmuc
         {
             Nguoidungid = userId,
@@ -51,6 +55,8 @@ public class DanhMucService
 
     public async Task<bool> UpdateAsync(int userId, DanhMucFormViewModel model)
     {
+        ValidateType(model.Loaidanhmuc);
+
         if (model.Danhmucid is null)
         {
             return false;
@@ -73,14 +79,32 @@ public class DanhMucService
 
     public async Task<bool> DeactivateAsync(int id, int userId)
     {
+        return await SetStatusAsync(id, userId, false);
+    }
+
+    public async Task<bool> ActivateAsync(int id, int userId)
+    {
+        return await SetStatusAsync(id, userId, true);
+    }
+
+    private async Task<bool> SetStatusAsync(int id, int userId, bool isActive)
+    {
         var category = await _dbContext.Danhmucs.FirstOrDefaultAsync(x => x.Danhmucid == id && x.Nguoidungid == userId);
         if (category == null)
         {
             return false;
         }
 
-        category.Trangthai = false;
+        category.Trangthai = isActive;
         await _dbContext.SaveChangesAsync();
         return true;
+    }
+
+    private static void ValidateType(string type)
+    {
+        if (type is not AppConstants.GiaoDich.Thu and not AppConstants.GiaoDich.Chi)
+        {
+            throw new ArgumentOutOfRangeException(nameof(type), type, "LoaiDanhMuc khong hop le.");
+        }
     }
 }

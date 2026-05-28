@@ -1,0 +1,61 @@
+@model GiaoDichDinhKyDetailsViewModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Chi tiết giao dịch định kỳ";
+    var item = Model.DinhKy;
+}
+
+<div class="page-header">
+    <h3 class="page-title">Chi tiết giao dịch định kỳ</h3>
+    <div>
+        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@item.Dinhkyid">Sửa</a>
+        <a class="btn btn-dark" asp-action="Index">Quay lại</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h4 class="card-title-vn">@(string.IsNullOrWhiteSpace(item.Mota) ? "Giao dịch định kỳ" : item.Mota)</h4>
+        <p>Trạng thái: <span class="badge @(item.Trangthai ? "badge-success" : "badge-secondary")">@(item.Trangthai ? "Đang chạy" : "Tạm dừng")</span></p>
+        <p>Loại: @item.Loaigiaodich</p>
+        <p>Số tiền: @MoneyHelper.FormatVnd(item.Sotien)</p>
+        <p>Tài khoản: @item.Taikhoan.Tentaikhoan</p>
+        <p>Danh mục: @item.Danhmuc.Tendanhmuc</p>
+        <p>Chu kỳ: @item.Chuky</p>
+        <p>Ngày bắt đầu: @item.Ngaybatdau.ToString("dd/MM/yyyy")</p>
+        <p>Ngày kết thúc: @(item.Ngayketthuc?.ToString("dd/MM/yyyy") ?? "-")</p>
+        <p>Lần tiếp theo: @(item.Ngaythuchientieptheo?.ToString("dd/MM/yyyy") ?? "-")</p>
+        <p>Số lần đã tạo: @item.Solandatao</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h4 class="card-title-vn">Lịch sử đã tạo</h4>
+        @if (!Model.LichSu.Any())
+        {
+            <p class="text-muted mb-0">Chưa có giao dịch nào được tạo từ lịch này.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-dark-clean">
+                    <thead><tr><th>Ngày</th><th>Nội dung</th><th>Tài khoản</th><th>Danh mục</th><th class="text-right">Số tiền</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var giaoDich in Model.LichSu)
+                    {
+                        <tr>
+                            <td>@giaoDich.Ngaygiaodich.ToString("dd/MM/yyyy")</td>
+                            <td>@(string.IsNullOrWhiteSpace(giaoDich.Mota) ? "-" : giaoDich.Mota)</td>
+                            <td>@giaoDich.Taikhoan.Tentaikhoan</td>
+                            <td>@giaoDich.Danhmuc.Tendanhmuc</td>
+                            <td class="text-right">@MoneyHelper.FormatVnd(giaoDich.Sotien)</td>
+                            <td class="text-right"><a class="btn btn-outline-secondary btn-sm" asp-controller="GiaoDich" asp-action="Details" asp-route-id="@giaoDich.Giaodichid">Xem</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
